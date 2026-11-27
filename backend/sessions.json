@@ -46,5 +46,271 @@
         "completed_ist": "27 Nov 2026 • 17:27:22 IST"
       }
     }
+  },
+  "citizen-8s173x4z": {
+    "session_id": "citizen-8s173x4z",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 19:37:27 IST",
+    "last_active_ist": "27 Nov 2026 • 19:53:37 IST",
+    "history": [
+      {
+        "role": "user",
+        "content": "what are the labour lawsa as a women",
+        "category": "constitution",
+        "ist_timestamp": "27 Nov 2026 • 19:37:27 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "Based on Indian statutory provisions and verified legal records:\n\n### Right Against Exploitation (Articles 23–24)\n*Constitution of India — Part III (Fundamental Rights) — Articles 23 & 24*\n\nProhibits human trafficking, begar (forced unpaid labour), bonded labour, and employment of children below 14 years in factories, mines, or hazardous occupations.\n\n**Key Legal Rules & Citizen Rights:**\n• Article 23 bans human trafficking, forced labour, and paying less than statutory minimum wages (held by Supreme Court to constitute forced labour).\n• Article 24 strictly prohibits child labour below 14 years in factories, mines, and hazardous work (strengthened by Child Labour Amendment Act, 2016).\n• Enforceable not only against the State but also against private employers and contractors.\n\n**Actionable Next Step / Remedy:** Report bonded or forced labour to the District Magistrate / Labour Commissioner, or dial Police 112 / Childline 1098.\n**Official Helpline:** 112 / 1098",
+        "route": "legal_constitutional",
+        "ist_timestamp": "27 Nov 2026 • 19:37:27 IST"
+      },
+      {
+        "role": "user",
+        "content": "cooperative board cancelled my membership without notice",
+        "category": "constitution",
+        "ist_timestamp": "27 Nov 2026 • 19:39:57 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "Based on Indian statutory provisions and verified legal records:\n\n### Protection Against Arbitrary Expulsion or Cancellation of Membership\n*Multi-State Cooperative Societies Act, 2002 (Section 30) & State Cooperative Acts — Section 30 (Expulsion of Members)*\n\nA cooperative Board of Directors CANNOT unilaterally expel a member or cancel membership. Expulsion requires strict due process, written notice, opportunity to be heard, and a special majority vote of the General Body.\n\n**Key Legal Rules & Citizen Rights:**\n• A member must be served a written show-cause notice clearly stating grounds of misconduct detrimental to the society.\n• The member has a mandatory legal right to submit a written explanation and be heard in person before the General Body.\n• Expulsion requires a resolution passed by a 2/3rd majority of members present and voting at a General Body meeting (and Registrar approval under most State Acts).\n\n**Actionable Next Step / Remedy:** Challenge any unilateral cancellation of membership by filing a stay application and dispute petition before the Registrar of Cooperative Societies or Cooperative Court immediately.",
+        "route": "governance_procedural",
+        "ist_timestamp": "27 Nov 2026 • 19:39:57 IST"
+      },
+      {
+        "role": "user",
+        "content": "Explain the legal principle and practical citizen impact of D.K. Basu v. State of West Bengal ((1997) 1 SCC 416)",
+        "category": "constitution",
+        "ist_timestamp": "27 Nov 2026 • 19:53:37 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "### Protection Against Custodial Torture and Illegal Detention\n*Constitution of India — Articles 21 & 22; Supreme Court Precedent: D.K. Basu v. State of West Bengal ((1997) 1 SCC 416)*\n\nIn *D.K. Basu v. State of West Bengal*, the Supreme Court of India laid down 11 mandatory guidelines that police across India must follow during any arrest or detention. For everyday citizens, this landmark ruling acts as a direct shield against illegal detention, police misconduct, and custodial torture.\n\n• **Clear Identification & Arrest Memo:** Arresting officers must wear accurate, visible name tags and prepare a signed Arrest Memo at the time of arrest, attested by at least one witness (a family member or local resident) and countersigned by the arrested person.\n• **Right to Inform Family:** Police must immediately inform a relative or friend nominated by the arrested person about the arrest and the exact place of detention.\n• **Medical Examination & Lawyer Access:** The arrested person has the right to a medical examination to record any pre-existing injuries, and must be permitted to meet and consult a lawyer during interrogation.\n• **24-Hour Magistrate Rule:** Under Article 22 of the Constitution, every arrested person must be informed of the grounds of arrest and produced before a Magistrate within 24 hours.\n\n**Actionable Next Step:** If you or a family member face unlawful detention or police violation of these guidelines, immediately file a Habeas Corpus writ petition before the High Court or Supreme Court, or call the **NALSA Free Legal Aid Helpline at 15100**.\n\nYou can also tap \"Run Step-by-Step in Chat\" below to complete the \"Auto-Draft an RTI Section 6(1) Application (RTI Act, 2005)\" guided wizard.",
+        "route": "case_search",
+        "ist_timestamp": "27 Nov 2026 • 19:53:37 IST"
+      }
+    ],
+    "flow_states": {}
+  },
+  "test-1": {
+    "session_id": "test-1",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 19:40:46 IST",
+    "last_active_ist": "27 Nov 2026 • 19:41:39 IST",
+    "history": [
+      {
+        "role": "user",
+        "content": "How are AGM quorum and model bylaw amendments passed in a dairy cooperative?",
+        "category": "cooperative",
+        "ist_timestamp": "27 Nov 2026 • 19:40:46 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "### AGM Quorum & Bylaw Amendments in a Dairy Cooperative\n*Multi-State Cooperative Societies Act, 2002 (Sections 11 & 39) & Model State Cooperative Bylaws*\n\nIn a dairy cooperative, the Annual General Body Meeting (AGM) requires a minimum number of members (quorum) to make valid decisions, and bylaws can only be amended democratically by the General Body. Any bylaw change has no legal force until it is formally registered by the Registrar of Cooperative Societies.\n\n• **AGM Notice & Quorum:** Members must receive 14 to 21 clear days' written notice stating the agenda, date, time, and venue. Standard quorum is typically 1/5th of total members or 25–50 members (whichever is less, per your registered bylaws); if adjourned for lack of quorum, the reconvened meeting proceeds with the members present.\n• **Circulating Bylaw Proposals:** Any proposed amendment to the bylaws must be circulated in writing to all members at least 15 days before the Annual or Special General Body Meeting.\n• **Two-Thirds Majority Vote:** Passing a bylaw amendment requires a special resolution approved by a two-thirds (2/3rd) majority of members present and voting at a duly convened General Body Meeting with valid quorum.\n• **Mandatory Registration:** Even after being passed by the General Body, an amendment is not legally valid until registered by the Central or State Registrar of Cooperative Societies (typically within 3 months).\n\n**Actionable Next Step:** If your Board enforces unregistered bylaw changes or conducts an AGM without proper notice or quorum, submit a written objection to the Society Secretary and escalate the matter to the Assistant Registrar of Cooperative Societies (Dairy).\n\nYou can also tap \"Run Step-by-Step in Chat\" below to complete the \"Draft Formal Cooperative Grievance Against Management / Board\" guided wizard.",
+        "route": "governance_procedural",
+        "ist_timestamp": "27 Nov 2026 • 19:40:46 IST"
+      },
+      {
+        "role": "user",
+        "content": "The cooperative board expelled me without notice — what are my legal rights and Ombudsman remedies?",
+        "category": "cooperative",
+        "ist_timestamp": "27 Nov 2026 • 19:40:59 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "### Unlawful Expulsion Without Notice & Ombudsman Remedies\n*Multi-State Cooperative Societies Act, 2002 (Section 84) & Amendment Act, 2023 (Sections 85A & 106A)*\n\nA cooperative board has zero unilateral authority to expel you without serving written notice, giving you a personal hearing, and passing a 2/3rd General Body resolution approved by the Registrar. Under the 2023 Amendment, you can challenge this illegal expulsion before the Cooperative Ombudsman or the Registrar of Cooperative Societies.\n\n• **Binding Bylaws & Due Process:** As held in *Ramchandra Patil v. Managing Committee, Sahyadri Dairy Cooperative Society* (2022) and *Zoroastrian Cooperative Housing Society Ltd.* (2005), registered bylaws form a binding contract, and any expulsion without written notice, a personal hearing, and Registrar-approved 2/3rd General Body approval is legally void.\n• **Cooperative Ombudsman (Section 85A):** You can file a written complaint regarding your member rights with the Cooperative Ombudsman, who holds civil court powers to summon society records and issue binding directions within 3 months.\n• **Cooperative Information Officer (Section 106A):** Every multi-state cooperative must appoint an Information Officer from whom you can demand copies of the disputed board resolution and society accounts.\n• **Statutory Dispute (Section 84):** If unresolved within 15–30 days of a written complaint to the Society Secretary, file a formal dispute petition before the Assistant/Deputy Registrar or Cooperative Court with your membership passbook/share certificate and proof of prior complaint.\n\n**Actionable Next Step:** Send a written complaint via Registered Post AD to the Society Secretary/Information Officer demanding revocation of your expulsion, and escalate to the Cooperative Ombudsman or Registrar if unresolved. For support, visit the CRCS Portal (`crcs.gov.in`) or call NALSA Free Legal Aid at **15100**.\n\nYou can also tap **\"Run Step-by-Step in Chat\"** below to complete the **\"Draft Formal Cooperative Grievance Against Management / Board\"** guided wizard.",
+        "route": "legal_constitutional",
+        "ist_timestamp": "27 Nov 2026 • 19:40:59 IST"
+      },
+      {
+        "role": "user",
+        "content": "Can I vote in my society election? Check my voting rights",
+        "category": "cooperative",
+        "ist_timestamp": "27 Nov 2026 • 19:41:39 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "Based on Indian statutory provisions and verified legal records:\n\n### Member Voting Rights & One-Member-One-Vote Principle\n*Multi-State Cooperative Societies Act, 2002 (Amended 2023) & State Cooperative Acts — Section 31 & Model Bylaws Clause 19*\n\nEvery active member of a cooperative society has exactly one vote in the General Body regardless of the number of shares held. Voting must be exercised in person; proxies are generally prohibited except where specifically provided for institutional members.\n\n**Key Legal Rules & Citizen Rights:**\n• Each individual member gets strictly ONE vote irrespective of share capital contributed.\n• Minimum qualifying membership period (commonly 12 months before the election date) and active participation (e.g., milk poured in dairy co-op or minimum transactions in PACS) may be required under State bylaws to qualify as an 'Active Member'.\n• Defaulters who have overdue loan instalments beyond the statutory grace period (usually 3 months) may be barred from contesting elections, though notice and hearing are mandatory before removing voting eligibility.\n• Final voters' list must be published at least 15–30 days prior to polling so aggrieved members can file objections with the Returning Officer.\n\n**Actionable Next Step / Remedy:** If your name is omitted from the voter list without notice, file a written objection with the Returning Officer / Cooperative Election Authority immediately, or petition the Registrar of Cooperative Societies under the election dispute section.\n\n**Relevant Court / Tribunal Precedents:**\n• **Kisan Seva PACS Members Association v. Returning Officer & Assistant Registrar** (2023 Coop. Trib. (UP) 44, Cooperative Election Tribunal, 2023): Deletion of active members from a cooperative electoral roll without prior notice and opportunity to object vitiates free and fair cooperative elections; Returning Officers must strictly verify actual repayment records.\n• **Ramchandra Patil v. Managing Committee, Sahyadri Dairy Cooperative Society** (2022 Mah. Coop. Trib. 118, Maharashtra State Cooperative Appellate Court / Tribunal, 2022): A cooperative Managing Committee has zero unilateral authority to cancel membership or suspend voting rights without serving written notice, affording personal hearing, and obtaining a 2/3rd General Body resolution approved by the Registrar.\n\n→ You can also complete this step-by-step using our Guided Procedure Wizard. (**Check Cooperative Voting Rights & Election Eligibility**)",
+        "route": "guided_flow",
+        "ist_timestamp": "27 Nov 2026 • 19:41:39 IST"
+      }
+    ],
+    "flow_states": {}
+  },
+  "test-2": {
+    "session_id": "test-2",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 19:41:43 IST",
+    "last_active_ist": "27 Nov 2026 • 19:41:43 IST",
+    "history": [
+      {
+        "role": "user",
+        "content": "डेयरी सहकारी समिति में दूध के पैसे देर से मिलें तो क्या नियम हैं?",
+        "category": "cooperative",
+        "ist_timestamp": "27 Nov 2026 • 19:41:43 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "### डेयरी सहकारी समिति में दूध के भुगतान में देरी के नियम\n\n*State Cooperative Societies Acts एवं Model Dairy Cooperative Society Bylaws (Clauses 8–26)*\n\nडेयरी सहकारी समिति (DCS) को किसानों को दूध का भुगतान तय और नियमित समय पर (साप्ताहिक या हर 10 दिन के चक्र में) करना अनिवार्य है। यदि समिति जानबूझकर या बिना किसी उचित कारण के भुगतान में देरी करती है, तो यह मॉडल बायलॉज के नियमों का उल्लंघन है और आप इसके खिलाफ शिकायत कर सकते हैं।\n\n• **नियमित भुगतान चक्र:** समिति को मॉडल डेयरी बायलॉज के तहत हर सप्ताह या 10 दिन के भीतर दूध का पूरा भुगतान करना होता है।\n• **तुरंत पक्की पर्ची का अधिकार:** दूध डालते समय हर किसान को इलेक्ट्रॉनिक मशीन से जांच के बाद तुरंत प्रिंटेड या डिजिटल पर्ची मिलनी चाहिए, जिसमें दूध की मात्रा, फैट %, SNF % और प्रति लीटर दर साफ लिखी हो।\n• **वार्षिक बोनस (पैट्रनेज बोनस):** साल के अंत में मिलने वाला बोनस या कीमत का अंतर भी आपके द्वारा दिए गए दूध की मात्रा और मूल्य के अनुपात में पारदर्शी तरीके से मिलना चाहिए।\n• **मनमानी रोक पर पाबंदी:** कोई भी समिति बिना कारण बताओ नोटिस (Show-cause notice) और आम सभा (General Body) के दो-तिहाई (2/3rd) बहुमत के बिना आपका दूध लेने से मना नहीं कर सकती।\n\n**अगला ठोस कदम:** अपनी दूध की पर्चियों की कॉपी के साथ समिति के सचिव को लिखित शिकायत दें; यदि भुगतान फिर भी न हो, तो **जिला दुग्ध संघ के सतर्कता अधिकारी (District Milk Union Vigilance Officer)** और **सहायक निबंधक (डेयरी) / Assistant Registrar (Dairy)** के पास औपचारिक शिकायत दर्ज कराएं।\n\nप्रबंधन या बोर्ड के खिलाफ औपचारिक शिकायत तैयार करने के लिए आप नीचे दिए गए **\"Run Step-by-Step in Chat\"** विकल्प पर टैप करके गाइडेड विज़ार्ड पूरा कर सकते हैं।",
+        "route": "governance_procedural",
+        "ist_timestamp": "27 Nov 2026 • 19:41:43 IST"
+      }
+    ],
+    "flow_states": {}
+  },
+  "test-verify-1": {
+    "session_id": "test-verify-1",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 20:17:56 IST",
+    "last_active_ist": "27 Nov 2026 • 20:17:56 IST",
+    "history": [
+      {
+        "role": "user",
+        "content": "Check this notice from my society secretary. Does it violate the Cooperative Societies Act?",
+        "category": "cooperative",
+        "ist_timestamp": "27 Nov 2026 • 20:17:56 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "### Illegal Expulsion & 1-Day AGM Notice\n*Multi-State Cooperative Societies Act, 2002 (Sections 39, 70, 77, 84, 85A, 108) & Model State Bylaws*\n\nYes, this notice is completely illegal and violates multiple provisions of the Cooperative Societies Act. Neither the Chairman nor the Managing Committee has the authority to unilaterally cancel your membership, issue a 1-day AGM notice, or punish you for questioning audit accounts.\n\n• **No Unilateral Expulsion:** As held in *Ramchandra Patil v. Managing Committee, Sahyadri Dairy Cooperative Society (2022)*, a Chairman or Managing Committee has zero authority to cancel membership alone. Expulsion requires written notice, a personal hearing, a 2/3rd General Body resolution, and approval from the Registrar.\n• **Invalid 1-Day AGM Notice:** Under **Section 39** and Model Bylaws, an Annual General Meeting requires **14 to 21 clear days** of written notice stating the agenda, date, time, and venue. A 1-day notice is legally invalid.\n• **Right to Question Audit Accounts:** Under **Sections 70, 77, and 108**, every member has a statutory right to inspect audited balance sheets, profit & loss statements, and AGM minutes.\n• **Violation of Registered Bylaws:** Per *Zoroastrian Cooperative Housing Society Ltd. v. District Registrar (2005)*, the Managing Committee is bound by the registered bylaws and cannot act contrary to the governing Act.\n\n**Actionable Next Step:** Submit a written complaint to the Society Secretary demanding immediate withdrawal of this illegal notice and obtain a dated acknowledgement receipt (or send via Registered Post AD). If unresolved within 15–30 days, file a formal dispute petition under **Section 84** before the Assistant/Deputy Registrar of Cooperative Societies or the Co-operative Ombudsman (**Section 85A**), attaching this notice and your membership passbook.\n\nYou can tap **\"Run Step-by-Step in Chat\"** below to complete the **\"Draft Formal Cooperative Grievance Against Management / Board\"** guided wizard.",
+        "route": "governance_procedural",
+        "ist_timestamp": "27 Nov 2026 • 20:17:56 IST"
+      }
+    ],
+    "flow_states": {}
+  },
+  "test-verify-2": {
+    "session_id": "test-verify-2",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 20:18:13 IST",
+    "last_active_ist": "27 Nov 2026 • 20:18:13 IST",
+    "history": [
+      {
+        "role": "user",
+        "content": "Can traffic police snatch my bike keys or reject DigiLocker licence? Also what are my rights during a police house raid?",
+        "category": "civil",
+        "ist_timestamp": "27 Nov 2026 • 20:18:13 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "### Your Rights During Traffic Stops & Police House Raids\n*Motor Vehicles Act, 1988/2019 (CMVR Rule 139, Sec. 200 & 206) & Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023 (Sec. 43(5), 103 & 105)*\n\nNo, traffic police cannot legally snatch your bike keys or reject a valid driving licence shown on DigiLocker or mParivahan. During a police house raid, you have strict legal protections, including the right to inspect the search warrant, have independent witnesses, and mandatory audio-video recording of the search.\n\n• **No Key Snatching:** Traffic police have no legal authority to pull keys out of your ignition, deflate tyres, or physically assault you. Only an officer in proper uniform displaying a name badge (generally ASI/SI rank or above) can issue an official challan.\n• **DigiLocker & mParivahan Validity (CMVR Rule 139):** Electronic copies of your Driving Licence, RC, Insurance, and PUC on DigiLocker or mParivahan are 100% legally valid originals—police cannot fine you for not carrying paper documents.\n• **Right to Record & Official Receipt:** You have the lawful right to calmly record public traffic police interactions without obstructing duty. Never pay unreceipted cash; always insist on an official e-Challan or court receipt.\n• **House Raid Safeguards (BNSS Sec. 103 & 105):** Ask to inspect the Search Warrant and officers' ID cards. Police must conduct the search before 2 independent local witnesses, record the entire search and seizure on audio-video (mandatory under Sec. 105 BNSS), and give you a signed Seizure List (Panchnama) of every item taken.\n• **Protection for Women (BNSS Sec. 43(5)):** Only a female officer may search a woman, and women cannot be arrested between sunset and sunrise except in exceptional circumstances with prior written permission from a Judicial Magistrate.\n\n**Actionable Next Step:** If a traffic officer snatches your keys, rejects DigiLocker, or demands a bribe, note their badge number and complain to the DCP Traffic, Anti-Corruption Bureau, or the Police Complaints Authority (per *Prakash Singh v. Union of India*). If police violate house raid safeguards, immediately contact a lawyer or Free Legal Aid.\n\n**Helplines:** Emergency: **112** · Anti-Corruption Vigilance: **1064** · Free Legal Aid (NALSA): **15100** · National Human Rights Commission: **14433**",
+        "route": "legal_constitutional",
+        "ist_timestamp": "27 Nov 2026 • 20:18:13 IST"
+      }
+    ],
+    "flow_states": {}
+  },
+  "test-verify-3": {
+    "session_id": "test-verify-3",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 20:18:21 IST",
+    "last_active_ist": "27 Nov 2026 • 20:18:25 IST",
+    "history": [],
+    "flow_states": {
+      "coop_voting_eligibility": {
+        "answers": {
+          "society_name": "Gramin Dairy Society",
+          "member_type": "Primary individual member",
+          "dues_status": "No overdue loan / dues",
+          "membership_duration": "Yes, more than 12 months",
+          "member_name": "Yes, more than 12 months"
+        },
+        "step_index": 4,
+        "completed_ist": "27 Nov 2026 • 20:18:25 IST"
+      }
+    }
+  },
+  "test-verify-4": {
+    "session_id": "test-verify-4",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 20:20:24 IST",
+    "last_active_ist": "27 Nov 2026 • 20:20:24 IST",
+    "history": [],
+    "flow_states": {
+      "coop_voting_eligibility": {
+        "answers": {
+          "society_type": "Dairy Cooperative Society (DCS)",
+          "membership_duration": "More than 12 months (Active Member)",
+          "dues_status": "No overdue dues / Regular member",
+          "member_name": "Ramesh Kumar - Gramin Dairy Society"
+        },
+        "step_index": 4,
+        "completed_ist": "27 Nov 2026 • 20:20:24 IST"
+      }
+    }
+  },
+  "test-verify-5": {
+    "session_id": "test-verify-5",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 20:24:19 IST",
+    "last_active_ist": "27 Nov 2026 • 20:24:19 IST",
+    "history": [],
+    "flow_states": {
+      "coop_voting_eligibility": {
+        "answers": {
+          "society_type": "Dairy Cooperative Society (DCS)",
+          "membership_duration": "More than 12 months (Active Member)",
+          "dues_status": "No overdue dues / Regular member",
+          "member_name": "Ramesh Kumar - Gramin Dairy Society"
+        },
+        "step_index": 4,
+        "completed_ist": "27 Nov 2026 • 20:24:19 IST"
+      }
+    }
+  },
+  "test-verify-6": {
+    "session_id": "test-verify-6",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 20:27:06 IST",
+    "last_active_ist": "27 Nov 2026 • 20:27:06 IST",
+    "history": [],
+    "flow_states": {
+      "coop_voting_eligibility": {
+        "answers": {
+          "society_type": "Dairy Cooperative Society (DCS)",
+          "membership_duration": "More than 12 months (Active Member)",
+          "dues_status": "No overdue dues / Regular member",
+          "member_name": "Ramesh Kumar - Gramin Dairy Society"
+        },
+        "step_index": 4,
+        "completed_ist": "27 Nov 2026 • 20:27:06 IST"
+      }
+    }
   }
 }

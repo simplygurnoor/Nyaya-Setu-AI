@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from flows import GUIDED_FLOWS, generate_final_draft, list_flows
 from retriever import InMemoryTFIDFRetriever
-from router import classify_query
+from router import classify_query_detailed
 
 IST = ZoneInfo("Asia/Kolkata")
 BASE_DIR = Path(__file__).resolve().parent
@@ -175,6 +175,7 @@ class ChatRequest(BaseModel):
     category: Optional[str] = "cooperative"
     language: Optional[str] = "en"
     case_context: Optional[Dict[str, Any]] = None
+    state_context: Optional[Dict[str, str]] = None
 
 
 class FlowStepRequest(BaseModel):
@@ -235,19 +236,24 @@ def chat_endpoint(req: ChatRequest) -> Dict[str, Any]:
     lang = req.language if req.language in LANGUAGE_TEMPLATES else "en"
     tpl = LANGUAGE_TEMPLATES[lang]
 
-    route, suggested_flow_id = classify_query(req.message, req.category)
+    routed = classify_query_detailed(req.message, req.category)
+    route = routed["route"] or "legal_constitutional"
+    suggested_flow_id = routed["suggested_flow_id"]
+    route_reason = routed["route_reason"]
+    knowledge_base = routed["knowledge_base"]
 
     # Context enrichment from prior turns (conversation memory)
-    recent_user_msgs = [m["content"] for m in sess["history"][-4:] if m.get("role") == "user"]
+    recent_user_msgs = [m["content"] for m in sess["history"][-6:] if m.get("role") == "user"]
     augmented_query = req.message
-    if len(req.message.split()) <= 5 and recent_user_msgs:
+    if len(req.message.split()) <= 6 and recent_user_msgs:
         augmented_query = f"{recent_user_msgs[-1]} {req.message}"
 
     if req.case_context:
         augmented_query = f"{req.case_context.get('case_title', '')} {req.case_context.get('legal_principle', '')} {augmented_query}"
 
-    matched_laws = RETRIEVER.search_laws(augmented_query, category=req.category, top_k=2)
-    matched_cases = RETRIEVER.search_cases(augmented_query, category=req.category if route != "case_search" else None, limit=2)
+    search_cat = "cooperative" if route == "governance_procedural" else (None if route == "case_search" else req.category)
+    matched_laws = RETRIEVER.search_laws(augmented_query, category=search_cat, top_k=3)
+    matched_cases = RETRIEVER.search_cases(augmented_query, category=search_cat, limit=2)
 
     if not suggested_flow_id and matched_laws and matched_laws[0].get("related_flow_id"):
         suggested_flow_id = matched_laws[0]["related_flow_id"]
@@ -323,9 +329,25 @@ def chat_endpoint(req: ChatRequest) -> Dict[str, Any]:
     sess["history"] = sess["history"][-40:]
     save_sessions()
 
+    retrieved_chunks = [
+        {
+            "id": law["id"],
+            "title": law["title"],
+            "statute": law["statute"],
+            "section": law["section"],
+            "route_type": law.get("route_type", "governance_procedural"),
+            "relevance": max(65, 96 - idx * 9),
+        }
+        for idx, law in enumerate(matched_laws)
+    ]
+
     return {
         "reply": reply_text,
         "route": route,
+        "route_reason": route_reason,
+        "knowledge_base": knowledge_base,
+        "rag_mode": "tfidf_rag",
+        "retrieved_chunks": retrieved_chunks,
         "citations": citations,
         "related_cases": matched_cases[:2],
         "suggested_flow_id": suggested_flow_id,

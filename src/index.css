@@ -11,20 +11,40 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    caret-color: transparent;
   }
 
   body {
     overflow-x: clip;
+    caret-color: transparent;
     -webkit-tap-highlight-color: rgba(217, 119, 6, 0.14);
   }
 
-  /* Instant zero-delay mobile tap & crisp tactile feedback */
+  /* Restore blinking typing cursor ONLY inside real editable fields */
+  input,
+  textarea,
+  [contenteditable="true"] {
+    caret-color: #0F172A;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Prevent accidental cursor/text-selection highlights on buttons & chrome */
   button,
   a,
   select,
-  input,
-  textarea,
+  nav,
+  header,
+  aside,
   [role="button"] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    caret-color: transparent;
+  }
+
+  input,
+  textarea {
     touch-action: manipulation;
   }
 

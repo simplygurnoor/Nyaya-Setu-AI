@@ -8,6 +8,8 @@ import {
   Download,
   FileDown,
   FileText,
+  Globe,
+  Loader2,
   MapPin,
   Printer,
   RotateCcw,
@@ -16,10 +18,12 @@ import {
 import {
   FlowStepResponse,
   FlowSummary,
+  LanguageCode,
   SavedDraft,
 } from "../types";
 import { advanceGuidedFlow } from "../services/api";
 import { STATE_COOP_ACTS } from "../data/indianStatesAndChecklists";
+import { LANGUAGES } from "../data/portalsAndI18n";
 import {
   buildWhatsAppShareUrl,
   downloadDraftAsDoc,
@@ -31,6 +35,7 @@ interface GuidedFlowsWorkspaceProps {
   sessionId: string;
   flows: FlowSummary[];
   initialFlowId: string | null;
+  language: LanguageCode;
   selectedStateCode: string;
   onSelectStateCode: (code: string) => void;
   onClearInitialFlow: () => void;
@@ -49,6 +54,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
   sessionId,
   flows,
   initialFlowId,
+  language,
   selectedStateCode,
   onSelectStateCode,
   onClearInitialFlow,
@@ -60,21 +66,25 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [savedConfirmed, setSavedConfirmed] = useState<boolean>(false);
+  const [showEnglishCopy, setShowEnglishCopy] = useState<boolean>(false);
 
   const selectedStateAct =
     STATE_COOP_ACTS.find((s) => s.code === selectedStateCode) || STATE_COOP_ACTS[0];
+  const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
   const startFlow = async (flowId: string) => {
     setLoading(true);
     setError(null);
     setCopied(false);
     setSavedConfirmed(false);
+    setShowEnglishCopy(false);
     try {
       const resp = await advanceGuidedFlow({
         session_id: sessionId,
         flow_id: flowId,
         step_index: 0,
         action: "start",
+        language,
         state_context: {
           actName: selectedStateAct.actName,
           registrarTitle: selectedStateAct.registrarTitle,
@@ -116,6 +126,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
         answer: value,
         answers: activeFlowState.answers,
         action: "next",
+        language,
         state_context: {
           actName: selectedStateAct.actName,
           registrarTitle: selectedStateAct.registrarTitle,
@@ -123,6 +134,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
         },
       });
       setActiveFlowState(resp);
+      setShowEnglishCopy(false);
       if (!resp.completed && resp.current_step) {
         setCurrentAnswer(resp.answers[resp.current_step.key] || "");
       } else {
@@ -146,6 +158,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
         step_index: activeFlowState.step_index,
         answers: activeFlowState.answers,
         action: "back",
+        language,
       });
       setActiveFlowState(resp);
       if (resp.current_step) {
@@ -158,10 +171,17 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
     }
   };
 
+  const activeDraftText =
+    activeFlowState?.result
+      ? showEnglishCopy && activeFlowState.result.english_draft_text
+        ? activeFlowState.result.english_draft_text
+        : activeFlowState.result.draft_text
+      : "";
+
   const handleCopyDraft = async () => {
-    if (!activeFlowState?.result?.draft_text) return;
+    if (!activeDraftText) return;
     try {
-      await navigator.clipboard.writeText(activeFlowState.result.draft_text);
+      await navigator.clipboard.writeText(activeDraftText);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -176,7 +196,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
       flow_id: activeFlowState.flow_id,
       draft_title: activeFlowState.result.draft_title,
       verdict: activeFlowState.result.verdict,
-      draft_text: activeFlowState.result.draft_text,
+      draft_text: activeDraftText,
       ist_timestamp: activeFlowState.ist_timestamp,
     });
     setSavedConfirmed(true);
@@ -188,17 +208,16 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
           <div>
             <div className="text-xs text-amber-700 font-medium">
-              Stateful Legal Procedure Wizards · Official IST-Stamped Drafts
+              Multilingual Stateful Procedure Wizards · {langMeta.native} ({langMeta.label})
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 mt-1">
               Step-by-Step Guided Flows
             </h1>
             <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl leading-relaxed">
-              Answer 4 straightforward questions to check statutory eligibility or generate a printable, Word-downloadable RTI application, cooperative grievance, registration resolution, women&apos;s safety complaint, or consumer legal notice.
+              Every wizard question and final legal letter automatically adapts to your chosen language (<strong>{langMeta.native}</strong>) and State Cooperative Act—with one-tap bilingual English copy, Word (.DOC), .TXT, Print, and WhatsApp sharing.
             </p>
           </div>
 
-          {/* State Cooperative Act Picker */}
           <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
@@ -249,10 +268,14 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
                 type="button"
                 onClick={() => startFlow(flow.id)}
                 disabled={loading}
-                className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer min-h-[44px]"
+                className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer min-h-[44px] disabled:opacity-60"
               >
-                <FileText className="w-4 h-4 text-amber-400" />
-                <span>Start Wizard</span>
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                ) : (
+                  <FileText className="w-4 h-4 text-amber-400" />
+                )}
+                <span>Start in {langMeta.native}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -270,7 +293,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
       100
   );
 
-  // Completed Official Draft View with Copy, .txt, .doc Word, WhatsApp Share, Print/PDF, and Save
+  // Completed Official Draft View (Bilingual Toggle + Export Tools)
   if (activeFlowState.completed && activeFlowState.result) {
     const res = activeFlowState.result;
     return (
@@ -286,6 +309,21 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
+            {res.english_draft_text && (
+              <button
+                type="button"
+                onClick={() => setShowEnglishCopy((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold hover:bg-amber-100 transition-colors cursor-pointer min-h-[40px]"
+              >
+                <Globe className="w-3.5 h-3.5 text-amber-700" />
+                <span>
+                  {showEnglishCopy
+                    ? `Show ${langMeta.native} Draft`
+                    : "View English Filing Copy"}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleCopyDraft}
@@ -306,7 +344,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
 
             <button
               type="button"
-              onClick={() => downloadDraftAsTxt(res.draft_title, res.draft_text)}
+              onClick={() => downloadDraftAsTxt(res.draft_title, activeDraftText)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors cursor-pointer min-h-[40px]"
             >
               <Download className="w-4 h-4 text-slate-500" />
@@ -319,7 +357,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
                 downloadDraftAsDoc(
                   res.draft_title,
                   res.verdict,
-                  res.draft_text,
+                  activeDraftText,
                   activeFlowState.ist_timestamp
                 )
               }
@@ -330,7 +368,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
             </button>
 
             <a
-              href={buildWhatsAppShareUrl(res.draft_title, res.draft_text)}
+              href={buildWhatsAppShareUrl(res.draft_title, activeDraftText)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors min-h-[40px]"
@@ -379,6 +417,9 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
               <div>
                 <div className="text-xs font-mono-tabular text-slate-500">
                   NyayaSetu AI · Official Citizen Legal Draft
+                  {res.translated_language && !showEnglishCopy
+                    ? ` · ${langMeta.native}`
+                    : ""}
                 </div>
                 <h2 className="text-xl font-semibold text-slate-900 mt-0.5">
                   {res.draft_title}
@@ -397,7 +438,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
           </div>
 
           <pre className="whitespace-pre-wrap font-mono text-xs sm:text-[13px] leading-relaxed text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-5 overflow-x-auto">
-            {res.draft_text}
+            {activeDraftText}
           </pre>
 
           <div className="pt-4 border-t border-slate-200 no-print">
@@ -429,7 +470,7 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
           <span>Back to All Procedures</span>
         </button>
         <span className="text-xs font-mono-tabular text-slate-500">
-          {activeFlowState.ist_timestamp}
+          {langMeta.native} · {activeFlowState.ist_timestamp}
         </span>
       </div>
 
@@ -540,9 +581,10 @@ export const GuidedFlowsWorkspace: React.FC<GuidedFlowsWorkspaceProps> = ({
             disabled={loading}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer min-h-[44px]"
           >
+            {loading && <Loader2 className="w-4 h-4 animate-spin text-amber-400" />}
             <span>
               {activeFlowState.step_index + 1 === activeFlowState.total_steps
-                ? "Generate Official Draft"
+                ? `Generate Draft (${langMeta.native})`
                 : "Next Step"}
             </span>
             <ArrowRight className="w-4 h-4 text-amber-400" />

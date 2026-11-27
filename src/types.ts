@@ -41,17 +41,48 @@ export interface ChatCitation {
   category: string;
 }
 
+export interface RetrievedChunk {
+  id: string;
+  title: string;
+  statute: string;
+  section: string;
+  route_type: string;
+  relevance: number;
+}
+
+export interface AttachedDocumentPayload {
+  name: string;
+  mimeType: string;
+  base64Data?: string;
+  textContent?: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   ist_timestamp: string;
   route?: "governance_procedural" | "legal_constitutional" | "guided_flow" | "case_search";
+  route_reason?: string;
+  knowledge_base?: string;
+  rag_mode?: "hybrid_gemini_rag" | "tfidf_rag";
+  rag_warning?: string | null;
+  retrieved_chunks?: RetrievedChunk[];
   citations?: ChatCitation[];
   related_cases?: CasePrecedent[];
   suggested_flow_id?: string | null;
   followups?: string[];
   case_context_title?: string;
+  document_name?: string;
+  flow_draft?: {
+    flow_id: string;
+    draft_title: string;
+    verdict: string;
+    draft_text: string;
+    english_draft_text?: string;
+    translated_language?: string;
+    next_actions: string[];
+  };
 }
 
 export interface FlowSummary {
@@ -75,6 +106,8 @@ export interface FlowDraftResult {
   draft_title: string;
   verdict: string;
   draft_text: string;
+  english_draft_text?: string;
+  translated_language?: string;
   next_actions: string[];
 }
 
@@ -87,6 +120,15 @@ export interface FlowStepResponse {
   current_step?: FlowStepDef;
   answers: Record<string, string>;
   result?: FlowDraftResult;
+  language?: LanguageCode;
+  ist_timestamp: string;
+}
+
+export interface LiveCaseSearchResponse {
+  query: string;
+  summary: string;
+  sources: Array<{ title: string; uri: string }>;
+  error?: string | null;
   ist_timestamp: string;
 }
 

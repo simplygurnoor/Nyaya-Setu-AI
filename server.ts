@@ -1,7 +1,9 @@
+import "dotenv/config";
 import express from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -9,6 +11,34 @@ const __dirname = path.dirname(__filename);
 const KB_PATH = path.join(__dirname, "backend", "knowledge_base.json");
 const SESSIONS_PATH = path.join(__dirname, "backend", "sessions.json");
 const FASTAPI_URL = process.env.FASTAPI_URL || "";
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  hi: "Hindi (हिन्दी in Devanagari script)",
+  pa: "Punjabi (ਪੰਜਾਬੀ in Gurmukhi script)",
+  mr: "Marathi (मराठी in Devanagari script)",
+  ta: "Tamil (தமிழ் in Tamil script)",
+  te: "Telugu (తెలుగు in Telugu script)",
+  bn: "Bengali (বাংলা in Bengali script)",
+  gu: "Gujarati (ગુજરાતી in Gujarati script)",
+};
+
+let cachedAi: GoogleGenAI | null = null;
+function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") return null;
+  if (!cachedAi) {
+    cachedAi = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
+  }
+  return cachedAi;
+}
 
 interface LawArticle {
   id: string;
@@ -257,12 +287,20 @@ const caseIndex = buildIndex(CASES, (doc) =>
   ].join(" ")
 );
 
-function searchLaws(query: string, category?: string, topK = 2): LawArticle[] {
+function searchLawsWithScores(
+  query: string,
+  category?: string,
+  route?: string,
+  topK = 3
+): Array<{ doc: LawArticle; relevance: number }> {
   const scores = scoreQuery(query, lawIndex);
   const qLower = (query || "").toLowerCase();
   const ranked = LAWS.map((doc, idx) => {
     let s = scores[idx];
     if (category && category !== "all" && doc.category === category) s += 0.08;
+    if (route && (route === "governance_procedural" || route === "legal_constitutional")) {
+      if (doc.route_type === route) s += 0.06;
+    }
     for (const tag of doc.tags) {
       if (qLower.includes(tag.toLowerCase())) s += 0.14;
     }
@@ -270,12 +308,67 @@ function searchLaws(query: string, category?: string, topK = 2): LawArticle[] {
     return { s, doc };
   }).sort((a, b) => b.s - a.s);
 
-  const hits = ranked.filter((r) => r.s > 0.05).slice(0, topK).map((r) => r.doc);
-  if (hits.length > 0) return hits;
-  if (category && category !== "all") {
-    return LAWS.filter((l) => l.category === category).slice(0, topK);
+  const hits = ranked.filter((r) => r.s > 0.05).slice(0, topK);
+  const chosen =
+    hits.length > 0
+      ? hits
+      : category && category !== "all"
+      ? LAWS.filter((l) => l.category === category)
+          .slice(0, topK)
+          .map((doc, i) => ({ s: Math.max(0.45 - i * 0.08, 0.2), doc }))
+      : ranked.slice(0, topK);
+
+  const topScore = Math.max(chosen[0]?.s || 0.5, 0.5);
+  return chosen.map((r) => ({
+    doc: r.doc,
+    relevance: Math.min(99, Math.max(58, Math.round((r.s / topScore) * 96))),
+  }));
+}
+
+const CASE_QUERY_NOISE_WORDS = new Set([
+  "case", "cases", "vs", "v", "versus", "judgment", "judgement", "judgments",
+  "order", "orders", "court", "courts", "india", "indian", "state", "union",
+  "law", "laws", "act", "section", "famous", "infamous", "landmark", "trial",
+  "verdict", "ruling", "sc", "hc", "supreme", "high", "about", "explain",
+  "tell", "me", "what", "is", "was", "the", "of", "in", "on", "for", "and",
+  "or", "to", "with", "by", "from", "an", "a", "my", "own", "search", "find",
+  "scandal", "incident", "matter", "controversy", "issue",
+]);
+
+function levenshteinBounded(a: string, b: string, maxDist: number): number {
+  if (a === b) return 0;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+  let prev = new Array<number>(lb + 1);
+  let curr = new Array<number>(lb + 1);
+  for (let j = 0; j <= lb; j++) prev[j] = j;
+  for (let i = 1; i <= la; i++) {
+    curr[0] = i;
+    let rowMin = curr[0];
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (curr[j] < rowMin) rowMin = curr[j];
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
   }
-  return ranked.slice(0, topK).map((r) => r.doc);
+  return prev[lb];
+}
+
+function isFuzzyTokenMatch(tok: string, candidate: string): boolean {
+  if (tok.length < 5 || candidate.length < 5) return false;
+  if (tok[0] !== candidate[0]) return false;
+  const d1 = levenshteinBounded(tok, candidate, 1);
+  if (d1 <= 1) return true;
+  // Allow 2-char edit distance ONLY if the first 3 characters match (e.g., "malia" <-> "mallya")
+  if (tok.slice(0, 3) === candidate.slice(0, 3)) {
+    return levenshteinBounded(tok, candidate, 2) <= 2;
+  }
+  return false;
 }
 
 function searchCases(
@@ -283,11 +376,26 @@ function searchCases(
   category = "all",
   court = "all",
   year = "all",
-  limit = 25
+  limit = 120
 ): CasePrecedent[] {
   const trimmed = query.trim();
   const scores = trimmed ? scoreQuery(trimmed, caseIndex) : CASES.map(() => 1.0);
   const qLower = trimmed.toLowerCase();
+  const rawTokens = tokenize(trimmed);
+  const meaningfulTokens = rawTokens.filter(
+    (tok) => tok.length >= 2 && !CASE_QUERY_NOISE_WORDS.has(tok)
+  );
+  const activeTokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+  const cleanedPhrase = activeTokens.join(" ");
+
+  const GENERIC_TOPIC_WORDS = new Set([
+    "delhi", "mumbai", "kolkata", "chennai", "bengaluru", "bangalore", "hyderabad",
+    "pune", "bihar", "kerala", "punjab", "maharashtra", "gujarat", "uttar", "pradesh",
+    "murder", "scam", "fraud", "rape", "police", "bail", "arrest", "loan", "bank",
+    "default", "rights", "safety", "women", "child", "children", "notice", "society",
+    "cooperative", "housing", "consumer", "company", "property", "tax", "divorce",
+  ]);
+  const specificTokens = activeTokens.filter((tok) => !GENERIC_TOPIC_WORDS.has(tok));
 
   const ranked: Array<{ s: number; year: number; doc: CasePrecedent }> = [];
   for (let i = 0; i < CASES.length; i++) {
@@ -305,22 +413,129 @@ function searchCases(
       }
     }
 
-    let s = scores[i];
-    if (qLower) {
-      if (doc.case_title.toLowerCase().includes(qLower)) s += 0.35;
-      if (
-        doc.summary.toLowerCase().includes(qLower) ||
-        doc.legal_principle.toLowerCase().includes(qLower)
-      ) {
-        s += 0.2;
+    if (!qLower) {
+      ranked.push({ s: 1.0, year: doc.year, doc });
+      continue;
+    }
+
+    const titleLower = doc.case_title.toLowerCase();
+    const citationLower = doc.citation.toLowerCase();
+    const tagsLower = doc.tags.map((t) => t.toLowerCase());
+    const haystack = [
+      doc.case_title,
+      doc.citation,
+      doc.court,
+      doc.summary,
+      doc.legal_principle,
+      doc.statutes_involved.join(" "),
+      doc.tags.join(" "),
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const titleAndTagWords = Array.from(
+      new Set(tokenize(`${doc.case_title} ${doc.tags.join(" ")} ${doc.citation}`))
+    );
+
+    let s = scores[i] * 0.6;
+    let exactPhraseHit = false;
+    let titleOrTagHits = 0;
+    let bodyTokenHits = 0;
+
+    if (cleanedPhrase.length >= 3) {
+      if (titleLower.includes(cleanedPhrase) || citationLower.includes(cleanedPhrase)) {
+        s += 2.0;
+        exactPhraseHit = true;
       }
-      for (const tag of doc.tags) {
-        if (qLower.includes(tag.toLowerCase()) || tag.toLowerCase().includes(qLower)) {
-          s += 0.16;
+      for (const tag of tagsLower) {
+        if (
+          tag === cleanedPhrase ||
+          (tag.includes(" ") && tag.length >= 6 && cleanedPhrase.includes(tag))
+        ) {
+          s += 1.4;
+          exactPhraseHit = true;
         }
       }
-      if (s <= 0.01) continue;
+      if (
+        doc.summary.toLowerCase().includes(cleanedPhrase) ||
+        doc.legal_principle.toLowerCase().includes(cleanedPhrase)
+      ) {
+        s += 0.9;
+        exactPhraseHit = true;
+      }
     }
+
+    for (const tok of activeTokens) {
+      const exactTitleOrTag =
+        titleLower.includes(tok) ||
+        citationLower.includes(tok) ||
+        tagsLower.some((t) => t.includes(tok));
+
+      if (exactTitleOrTag) {
+        titleOrTagHits++;
+        bodyTokenHits++;
+        s += 0.55;
+        continue;
+      }
+
+      if (haystack.includes(tok)) {
+        bodyTokenHits++;
+        s += 0.22;
+        continue;
+      }
+
+      // Tight fuzzy typo match on title/tag words (e.g., "malia" -> "mallya", "nirbaya" -> "nirbhaya")
+      if (tok.length >= 5) {
+        const fuzzyMatched = titleAndTagWords.some((w) => isFuzzyTokenMatch(tok, w));
+        if (fuzzyMatched) {
+          titleOrTagHits++;
+          bodyTokenHits++;
+          s += 0.48;
+        }
+      }
+    }
+
+    // Strict precision gate: NEVER return unrelated random cases when specific names/keywords fail to match
+    let specificHits = 0;
+    let specificTitleOrTagHits = 0;
+    for (const tok of specificTokens) {
+      const exactTitleTag =
+        titleLower.includes(tok) ||
+        citationLower.includes(tok) ||
+        tagsLower.some((t) => t.includes(tok));
+      const fuzzyTitleTag =
+        !exactTitleTag &&
+        tok.length >= 5 &&
+        titleAndTagWords.some((w) => isFuzzyTokenMatch(tok, w));
+      if (exactTitleTag || fuzzyTitleTag) {
+        specificTitleOrTagHits++;
+        specificHits++;
+      } else if (haystack.includes(tok)) {
+        specificHits++;
+      }
+    }
+
+    const requiredMatches =
+      activeTokens.length <= 1
+        ? 1
+        : activeTokens.length === 2
+        ? 1
+        : Math.ceil(activeTokens.length * 0.5);
+
+    const specificRequirementMet =
+      specificTokens.length === 0 ||
+      (specificTitleOrTagHits >= 1 &&
+        specificHits >= Math.ceil(specificTokens.length * 0.6));
+
+    const passedGate =
+      exactPhraseHit ||
+      (specificRequirementMet &&
+        (activeTokens.length === 2
+          ? bodyTokenHits >= 2 || titleOrTagHits >= 1
+          : bodyTokenHits >= requiredMatches && (titleOrTagHits >= 1 || bodyTokenHits >= 2)));
+
+    if (!passedGate) continue;
+
     ranked.push({ s, year: doc.year, doc });
   }
 
@@ -328,22 +543,26 @@ function searchCases(
   return ranked.slice(0, limit).map((r) => r.doc);
 }
 
-// Intent Router (exact mirror of backend/router.py)
+// Multilingual Intent & Query Router (exact mirror of backend/router.py)
 const FLOW_TRIGGERS: Record<string, string[]> = {
   coop_voting_eligibility: [
     "check my voting", "voting eligibility", "can i vote", "eligible to vote",
-    "contest election", "voter eligibility", "check voting rights",
+    "contest election", "voter eligibility", "check voting rights", "am i eligible to vote",
+    "मतदान पात्रता", "क्या मैं वोट", "ਵੋਟ ਪਾਉਣ", "मतदानाचा हक्क", "वोट दे सकता",
   ],
   coop_grievance_draft: [
     "draft grievance", "file grievance", "complaint against board", "complaint against management",
     "grievance letter", "registrar complaint", "draft complaint", "against secretary", "against chairman",
+    "file a grievance", "raise a grievance", "शिकायत दर्ज", "शिकायत पत्र", "ਸ਼ਿਕਾਇਤ", "तक्रार",
   ],
   coop_registration_guide: [
     "register a cooperative", "new cooperative", "start a cooperative", "register fpo",
     "form a society", "registration steps", "how to register society", "new fpo",
+    "register society", "founding a cooperative", "सहकारी पंजीकरण", "नई समिति", "ਰਜਿਸਟ੍ਰੇਸ਼ਨ",
   ],
   civic_rti_draft: [
     "draft rti", "write rti", "rti application", "file rti", "section 6(1)", "rti template",
+    "आरटीआई आवेदन",
   ],
   women_safety_checklist: [
     "domestic violence complaint", "posh complaint", "file posh", "dv checklist",
@@ -358,43 +577,571 @@ const FLOW_TRIGGERS: Record<string, string[]> = {
 const CASE_SEARCH_KEYWORDS = [
   "case law", "precedent", "judgment", "judgement", "supreme court case", "high court case",
   "ruling", "verdict", "citation", "tribunal order", "v.", "vs", "versus", "similar case",
-  "search case", "find case",
+  "search case", "find case", "फैसला", "निर्णय", "मामला",
 ];
 
 const GOVERNANCE_KEYWORDS = [
-  "cooperative", "co-operative", "society", "bylaws", "bye-laws", "agm", "quorum",
-  "registrar", "board", "directors", "election", "voting", "pacs", "dairy", "milk",
-  "fpo", "producer company", "audit", "patronage", "dividend", "expulsion", "member",
-  "share capital", "committee", "ombudsman", "सहकारी", "मतदान", "डेयरी", "पैक्स", "ऑडिट",
+  "cooperative", "co-operative", "society", "bylaws", "bye-laws", "by-laws", "agm", "quorum",
+  "annual general meeting", "board of directors", "election", "voting", "voter list", "electoral roll",
+  "pacs", "dairy", "milk", "fat", "snf", "fpo", "producer company", "audit", "balance sheet",
+  "patronage", "dividend", "share capital", "committee", "registration", "promoter", "passbook",
+  "kcc", "returning officer", "nomination", "minutes", "amendment", "membership",
+  "sahakari", "samiti", "matdan", "chunav", "dudh", "upniyam",
+  "सहकारी", "समिति", "मतदान", "चुनाव", "डेयरी", "दूध", "पैक्स", "ऑडिट", "उपनियम", "पंजीकरण", "कोरम",
+  "ਸਹਿਕਾਰੀ", "ਚੋਣ", "ਵੋਟ", "ਡੇਅਰੀ", "निवडणूक", "கூட்டுறவு", "సహకార", "সমবায়", "સહકારી",
 ];
 
-function classifyQuery(message: string, category?: string): { route: string; suggestedFlowId: string | null } {
+const LEGAL_RIGHTS_KEYWORDS = [
+  "legal right", "rights", "expulsion", "expelled", "arbitration", "section 84", "section 30",
+  "ombudsman", "fraud", "embezzlement", "misappropriation", "dispute", "stay order", "appeal",
+  "illegal", "unlawful", "notice", "hearing", "natural justice", "surcharge", "prosecution",
+  "constitution", "article 19", "article 43b", "article 21", "article 14", "writ", "habeas",
+  "mandamus", "pocso", "posh", "domestic violence", "rti", "consumer", "supreme court",
+  "high court", "fir", "police", "nalsa", "free legal aid", "compensation", "remedy", "penalty",
+  "कानूनी अधिकार", "अधिकार", "निष्कासन", "धोखाधड़ी", "लोकपाल", "संविधान", "विवाद", "अपील",
+  "ਕਾਨੂੰਨੀ", "ਅਧਿਕਾਰ", "कायदेशीर", "हक्क", "சட்ட", "చట్టపరమైన", "আইনি", "કાયદેસર",
+];
+
+const STRONG_LEGAL_SIGNALS = [
+  "expulsion", "expelled", "fraud", "embezzlement", "misappropriation", "ombudsman",
+  "section 84", "arbitration", "constitution", "article", "writ", "pocso", "posh",
+  "domestic violence", "rti", "consumer", "fir", "nalsa", "stay order", "appeal",
+  "legal right", "rights", "निष्कासन", "धोखाधड़ी", "संविधान", "लोकपाल",
+];
+
+function classifyQuery(
+  message: string,
+  category?: string
+): {
+  route: "governance_procedural" | "legal_constitutional" | "guided_flow" | "case_search";
+  suggestedFlowId: string | null;
+  routeReason: string;
+  knowledgeBase: string;
+} {
   const text = (message || "").toLowerCase().trim();
 
   for (const [flowId, phrases] of Object.entries(FLOW_TRIGGERS)) {
-    if (phrases.some((p) => text.includes(p))) {
-      return { route: "guided_flow", suggestedFlowId: flowId };
+    const matched = phrases.find((p) => text.includes(p));
+    if (matched) {
+      return {
+        route: "guided_flow",
+        suggestedFlowId: flowId,
+        routeReason: `Matched guided procedure trigger ('${matched}')`,
+        knowledgeBase: "Guided Procedure State Machine + Cooperative Act",
+      };
     }
   }
 
   if (["step by step", "step-by-step", "wizard", "auto-draft", "generate draft", "help me draft"].some((kw) => text.includes(kw))) {
-    if (category === "cooperative") return { route: "guided_flow", suggestedFlowId: "coop_grievance_draft" };
-    if (category === "women") return { route: "guided_flow", suggestedFlowId: "women_safety_checklist" };
-    if (category === "civil") return { route: "guided_flow", suggestedFlowId: "consumer_legal_notice" };
-    return { route: "guided_flow", suggestedFlowId: "civic_rti_draft" };
+    const flowId =
+      category === "cooperative"
+        ? "coop_grievance_draft"
+        : category === "women"
+        ? "women_safety_checklist"
+        : category === "civil"
+        ? "consumer_legal_notice"
+        : "civic_rti_draft";
+    return {
+      route: "guided_flow",
+      suggestedFlowId: flowId,
+      routeReason: "Requested step-by-step guided workflow or official draft",
+      knowledgeBase: "Guided Procedure State Machine",
+    };
   }
 
-  if (CASE_SEARCH_KEYWORDS.some((kw) => text.includes(kw))) {
-    return { route: "case_search", suggestedFlowId: null };
+  const caseMatch = CASE_SEARCH_KEYWORDS.find((kw) => text.includes(kw));
+  if (caseMatch) {
+    return {
+      route: "case_search",
+      suggestedFlowId: null,
+      routeReason: `Matched judicial precedent lookup ('${caseMatch}')`,
+      knowledgeBase: "Supreme Court, High Court & Cooperative Tribunal Precedents",
+    };
   }
 
-  const govHits = GOVERNANCE_KEYWORDS.filter((kw) => text.includes(kw)).length;
-  const nonGovHit = ["constitution", "article", "writ", "pocso", "posh", "domestic violence", "rti", "consumer", "supreme court"].some((kw) => text.includes(kw));
-  if (govHits >= 1 || (category === "cooperative" && !nonGovHit)) {
-    return { route: "governance_procedural", suggestedFlowId: null };
+  const govMatches = GOVERNANCE_KEYWORDS.filter((kw) => text.includes(kw));
+  const legalMatches = LEGAL_RIGHTS_KEYWORDS.filter((kw) => text.includes(kw));
+  const hasStrongLegal = STRONG_LEGAL_SIGNALS.some((sig) => text.includes(sig));
+
+  if (legalMatches.length > 0 && (hasStrongLegal || legalMatches.length > govMatches.length)) {
+    return {
+      route: "legal_constitutional",
+      suggestedFlowId: null,
+      routeReason: `Matched legal rights & statutory remedy terms (${legalMatches.slice(0, 3).join(", ")})`,
+      knowledgeBase: "Indian Constitutional, Cooperative Rights & Statutory Law",
+    };
   }
 
-  return { route: "legal_constitutional", suggestedFlowId: null };
+  if (govMatches.length > 0 || (category === "cooperative" && legalMatches.length === 0)) {
+    return {
+      route: "governance_procedural",
+      suggestedFlowId: null,
+      routeReason:
+        govMatches.length > 0
+          ? `Matched cooperative governance & bylaw terms (${govMatches.slice(0, 3).join(", ")})`
+          : "Scoped to Cooperative Governance & Model Bylaws portal",
+      knowledgeBase: "Cooperative Societies Act & Model Bylaws",
+    };
+  }
+
+  return {
+    route: "legal_constitutional",
+    suggestedFlowId: null,
+    routeReason: "Routed to Indian Constitutional & Statutory Legal Rights corpus",
+    knowledgeBase: "Indian Constitutional & Statutory Law",
+  };
+}
+
+interface AttachedDocument {
+  name: string;
+  mimeType: string;
+  base64Data?: string;
+  textContent?: string;
+}
+
+async function synthesizeMultilingualRagReply(params: {
+  userMessage: string;
+  language: string;
+  route: string;
+  knowledgeBase: string;
+  matchedLaws: LawArticle[];
+  matchedCases: CasePrecedent[];
+  caseContext: CasePrecedent | null;
+  stateContext?: { stateName?: string; actName?: string; registrarTitle?: string; disputeSection?: string } | null;
+  recentHistory: Array<{ role: string; content: string }>;
+  suggestedFlowTitle?: string | null;
+  attachedDoc?: AttachedDocument | null;
+}): Promise<{ text: string | null; warning?: string }> {
+  const ai = getGeminiClient();
+  if (!ai) return { text: null };
+
+  const targetLang = LANGUAGE_NAMES[params.language] || "English";
+  const lawsBlock = params.matchedLaws
+    .map(
+      (l, i) =>
+        `[Source ${i + 1}] ${l.title} | Statute: ${l.statute} (${l.section})\nSummary: ${l.summary}\nKey Rules:\n${l.key_points.map((p) => `- ${p}`).join("\n")}\nRemedy: ${l.remedy}${l.helpline ? `\nHelpline: ${l.helpline}` : ""}`
+    )
+    .join("\n\n");
+
+  const casesBlock =
+    params.matchedCases.length > 0
+      ? params.matchedCases
+          .map(
+            (c) =>
+              `- ${c.case_title} (${c.citation}, ${c.court}, ${c.year}): ${c.legal_principle}`
+          )
+          .join("\n")
+      : "None directly matched.";
+
+  const historyBlock =
+    params.recentHistory.length > 0
+      ? params.recentHistory
+          .map((h) => `${h.role === "user" ? "Citizen" : "NyayaSetu"}: ${h.content.slice(0, 320)}`)
+          .join("\n")
+      : "First turn in this conversation.";
+
+  const stateLine = params.stateContext?.actName
+    ? `User's Selected State Jurisdiction: ${params.stateContext.stateName || ""} — ${params.stateContext.actName} (${params.stateContext.disputeSection || ""}; Authority: ${params.stateContext.registrarTitle || ""}). Reference this State Act naturally where applicable.`
+    : "No specific state override selected; apply Multi-State Co-operative Societies Act, 2002 (Amended 2023) & Model State Bylaws.";
+
+  const caseContextLine = params.caseContext
+    ? `Active Case Precedent Being Discussed: ${params.caseContext.case_title} (${params.caseContext.citation}, ${params.caseContext.court}, ${params.caseContext.year}) — Principle: ${params.caseContext.legal_principle}. Summary: ${params.caseContext.summary}`
+    : "";
+
+  const docInstruction = params.attachedDoc
+    ? `6. ATTACHED DOCUMENT ANALYSIS: The citizen uploaded/pasted their own document ("${params.attachedDoc.name}"). Carefully inspect EVERY clause, date, notice period, penalty, or rule in this document against the Cooperative Societies Act & Indian statutes. Clearly state: (a) What the document says, (b) Whether any clause or notice period appears illegal or violates statutory due process (e.g., <14-day AGM notice, unilateral expulsion without Sec. 30 show-cause hearing, unregistered bylaw change), and (c) Exact action the citizen should take next.`
+    : "";
+
+  const systemInstruction = `You are NyayaSetu AI ("Bridge to Justice"), a warm, trustworthy Indian Cooperative Governance & Civic Legal Helpdesk assistant helping rural cooperative members (dairy co-ops, PACS, FPOs, housing societies) and citizens understand their bylaws, procedures, traffic/police rights, and statutory remedies.
+
+CRITICAL RULES:
+1. Respond ENTIRELY and NATURALLY in ${targetLang}. Even if the retrieved legal sources are in English, translate and explain all rules, steps, and remedies clearly in ${targetLang} (keep official Act names and Section numbers accurate so citizens can cite them).
+2. Ground your answer strictly in the RETRIEVED SOURCES, ATTACHED DOCUMENT (if any), and PRECEDENTS provided below. Never invent fake sections or nonexistent laws.
+3. Keep the response concise, practical, and easy to read on a phone (180–320 words):
+   - Start with a crisp "### <Clear Heading in ${targetLang}>" and "*<Exact Act & Section>*"
+   - Give a direct 2-sentence plain-language answer
+   - Add 3–5 bullet points using "• " explaining exact rules, deadlines, fines, or member rights
+   - End with "**Actionable Next Step:**" (translated into ${targetLang}) and any official helpline if present.
+4. Use conversation memory smoothly if the citizen is asking a follow-up question.
+5. ${params.suggestedFlowTitle ? `Briefly mention in one sentence that they can tap "Run Step-by-Step in Chat" below to complete the "${params.suggestedFlowTitle}" guided wizard.` : ""}
+${docInstruction}`;
+
+  const docTextSection = params.attachedDoc?.textContent
+    ? `\nUPLOADED / PASTED CITIZEN DOCUMENT ("${params.attachedDoc.name}"):\n"""\n${params.attachedDoc.textContent.slice(0, 12000)}\n"""\n`
+    : "";
+
+  const prompt = `QUERY ROUTE: ${params.route} (${params.knowledgeBase})
+${stateLine}
+${caseContextLine}
+
+RECENT CONVERSATION MEMORY:
+${historyBlock}
+
+RETRIEVED STATUTES & BYLAWS (RAG CONTEXT):
+${lawsBlock}
+
+MATCHED COURT / TRIBUNAL PRECEDENTS:
+${casesBlock}
+${docTextSection}
+CURRENT CITIZEN QUESTION:
+${params.userMessage}`;
+
+  const contents: unknown =
+    params.attachedDoc?.base64Data && params.attachedDoc?.mimeType
+      ? {
+          parts: [
+            {
+              inlineData: {
+                mimeType: params.attachedDoc.mimeType,
+                data: params.attachedDoc.base64Data,
+              },
+            },
+            { text: prompt },
+          ],
+        }
+      : prompt;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-4-hydrogen",
+        contents: contents as string,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+      const text = response.text?.trim();
+      if (text) return { text };
+    } catch (err: unknown) {
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        continue;
+      }
+      const msg = err instanceof Error ? err.message : String(err);
+      return {
+        text: null,
+        warning: `Conversational AI synthesis temporarily unavailable (${msg.slice(0, 90)}). Showing verified statutory RAG records directly.`,
+      };
+    }
+  }
+  return { text: null };
+}
+
+// Cached Multilingual Guided Flow Step Translator
+const FLOW_STEP_TRANSLATION_CACHE = new Map<
+  string,
+  { title: string; step: FlowStepDef }
+>();
+
+async function translateFlowStepIfNeeded(
+  flowId: string,
+  stepIndex: number,
+  title: string,
+  step: FlowStepDef,
+  language: string
+): Promise<{ title: string; step: FlowStepDef }> {
+  if (!language || language === "en") return { title, step };
+  const cacheKey = `${flowId}:${stepIndex}:${language}`;
+  const cached = FLOW_STEP_TRANSLATION_CACHE.get(cacheKey);
+  if (cached) return cached;
+
+  const ai = getGeminiClient();
+  if (!ai) return { title, step };
+
+  const targetLang = LANGUAGE_NAMES[language] || language;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-4-hydrogen",
+        contents: `Translate this Indian legal guided wizard step naturally into ${targetLang}. Keep statutory section numbers (like Section 6(1), Section 84, PACS, FPO, RTI, POSH, BNSS) clear and understandable for citizens.
+
+Input JSON:
+${JSON.stringify({
+  title,
+  prompt: step.prompt,
+  placeholder: step.placeholder,
+  options: step.options || [],
+})}`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              prompt: { type: Type.STRING },
+              placeholder: { type: Type.STRING },
+              options: { type: Type.ARRAY, items: { type: Type.STRING } },
+            },
+            required: ["title", "prompt", "placeholder", "options"],
+          },
+        },
+      });
+      const parsed = JSON.parse((response.text || "{}").trim());
+      const translated = {
+        title: parsed.title || title,
+        step: {
+          ...step,
+          prompt: parsed.prompt || step.prompt,
+          placeholder: parsed.placeholder || step.placeholder,
+          options:
+            step.options && Array.isArray(parsed.options) && parsed.options.length === step.options.length
+              ? parsed.options
+              : step.options,
+        },
+      };
+      FLOW_STEP_TRANSLATION_CACHE.set(cacheKey, translated);
+      return translated;
+    } catch {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 900));
+        continue;
+      }
+    }
+  }
+  return { title, step };
+}
+
+async function translateFinalDraftIfNeeded(
+  result: {
+    draft_title: string;
+    verdict: string;
+    draft_text: string;
+    next_actions: string[];
+  },
+  language: string
+): Promise<{
+  draft_title: string;
+  verdict: string;
+  draft_text: string;
+  english_draft_text?: string;
+  next_actions: string[];
+  translated_language?: string;
+}> {
+  if (!language || language === "en") return result;
+  const ai = getGeminiClient();
+  if (!ai) return result;
+
+  const targetLang = LANGUAGE_NAMES[language] || language;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-4-hydrogen",
+        contents: `Translate this official Indian legal draft into formal, dignified ${targetLang}. Preserve all names, dates, IST timestamps, registration numbers, Act names, and Section numbers accurately so the citizen can print and submit it.
+
+Return your response using EXACTLY these 4 section markers (do not add extra markdown fences):
+===TITLE===
+<translated title>
+===VERDICT===
+<translated verdict>
+===DRAFT===
+<translated full legal letter preserving line breaks>
+===ACTIONS===
+- <translated action 1>
+- <translated action 2>
+- <translated action 3>
+
+Original Title: ${result.draft_title}
+Original Verdict: ${result.verdict}
+Original Draft:
+${result.draft_text}
+
+Original Next Actions:
+${result.next_actions.map((a) => `- ${a}`).join("\n")}`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+      const raw = (response.text || "").trim();
+      const titleMatch = raw.match(/===TITLE===\s*([\s\S]*?)\s*===VERDICT===/);
+      const verdictMatch = raw.match(/===VERDICT===\s*([\s\S]*?)\s*===DRAFT===/);
+      const draftMatch = raw.match(/===DRAFT===\s*([\s\S]*?)\s*===ACTIONS===/);
+      const actionsMatch = raw.match(/===ACTIONS===\s*([\s\S]*)$/);
+
+      const translatedDraft = draftMatch?.[1]?.trim() || (raw.length > 80 && !raw.includes("===TITLE===") ? raw : "");
+      if (translatedDraft) {
+        const parsedActions = actionsMatch?.[1]
+          ? actionsMatch[1]
+              .split("\n")
+              .map((l) => l.replace(/^[-•*\d.)\s]+/, "").trim())
+              .filter(Boolean)
+          : [];
+        return {
+          draft_title: titleMatch?.[1]?.trim() || result.draft_title,
+          verdict: verdictMatch?.[1]?.trim() || result.verdict,
+          draft_text: translatedDraft,
+          english_draft_text: result.draft_text,
+          next_actions: parsedActions.length > 0 ? parsedActions : result.next_actions,
+          translated_language: targetLang,
+        };
+      }
+    } catch {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 1200));
+        continue;
+      }
+    }
+  }
+  return result;
+}
+
+function buildOfficialCaseLookupLinks(query: string): Array<{ title: string; uri: string }> {
+  const encoded = encodeURIComponent(query);
+  return [
+    {
+      title: `Indian Kanoon — Search "${query.slice(0, 42)}"`,
+      uri: `https://indiankanoon.org/search/?formInput=${encoded}`,
+    },
+    {
+      title: "eCourts India — Free Judgment & Order Search (All High Courts & District Courts)",
+      uri: "https://judgments.ecourts.gov.in/pdfsearch/",
+    },
+    {
+      title: "eCourts Services — Track Your Personal Case by 16-Digit CNR / Party Name",
+      uri: "https://services.ecourts.gov.in/ecourtindia_v6/",
+    },
+    {
+      title: "Supreme Court of India — Official Judgments & Daily Orders",
+      uri: "https://www.sci.gov.in/judgements-case-no/",
+    },
+  ];
+}
+
+let googleSearchToolBlockedUntil = 0;
+
+async function searchLiveOnlineIndianCases(
+  query: string,
+  language: string
+): Promise<{
+  summary: string;
+  sources: Array<{ title: string; uri: string }>;
+  error?: string;
+}> {
+  const officialLinks = buildOfficialCaseLookupLinks(query);
+  const ai = getGeminiClient();
+  const targetLang = LANGUAGE_NAMES[language] || "English";
+
+  const lookupPrompt = `You are an authoritative Indian legal case-law researcher with access to public Indian judgments (Supreme Court of India, High Courts, Indian Kanoon, eCourts, NCDRC, Tribunals).
+
+User's exact case search query: "${query}"
+
+STRICT ACCURACY RULES:
+1. Understand minor spelling mistakes in Indian names (for example, "vijay malia" means Vijay Mallya; "nirbaya" means Nirbhaya; "arushi" means Aarushi Talwar; "kesvananda" means Kesavananda Bharati).
+2. Answer ONLY about the exact case, person, scam, or legal issue requested by the user. NEVER substitute a random or unrelated case!
+3. If the case is a known public Indian case (Supreme Court, High Court, Special Court, Tribunal, famous or infamous trial), provide accurate, verified facts, citations/case numbers, statutes, final judgment/current legal status, and key legal takeaways.
+4. If the query is a private/personal district court case (e.g., an individual citizen's personal CNR or local party name not indexed on the public web), state clearly and honestly that private/district court orders are retrieved directly from eCourts and provide the exact 3 steps to download the certified order free on judgments.ecourts.gov.in / services.ecourts.gov.in.
+
+Respond clearly in ${targetLang} using this exact structure:
+### Case / Judgment Lookup Result
+• **Case Name & Citation / Case Number:**
+• **Court, Bench & Year / Status:**
+• **Statutes & Legal Sections Involved:**
+• **Brief Facts & Issue:**
+• **Final Judgment / Court Order:**
+• **Key Legal Principle & Citizen Takeaway:**
+• **How to Verify Official Certified Order:** (judgments.ecourts.gov.in / services.ecourts.gov.in / indiankanoon.org)`;
+
+  if (ai) {
+    // Pass 1: Try Google Search Grounded Live Web Lookup (skip if search tool quota recently returned 429)
+    if (Date.now() > googleSearchToolBlockedUntil) {
+      try {
+        const response = await ai.models.generateContent({
+          model: "gemini-4-hydrogen",
+          contents: lookupPrompt,
+          config: {
+            tools: [{ googleSearch: {} }],
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          },
+        });
+
+        const rawChunks =
+          response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const seen = new Set<string>();
+        const sources: Array<{ title: string; uri: string }> = [];
+        for (const chunk of rawChunks) {
+          const web = (chunk as { web?: { uri?: string; title?: string } }).web;
+          if (web?.uri && !seen.has(web.uri)) {
+            seen.add(web.uri);
+            sources.push({
+              title: web.title || web.uri,
+              uri: web.uri,
+            });
+          }
+        }
+        for (const link of officialLinks) {
+          if (!seen.has(link.uri)) {
+            seen.add(link.uri);
+            sources.push(link);
+          }
+        }
+
+        const text = (response.text || "").trim();
+        if (text) {
+          return {
+            summary: text,
+            sources: sources.slice(0, 8),
+          };
+        }
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        if (errMsg.includes("429") || errMsg.toLowerCase().includes("quota")) {
+          googleSearchToolBlockedUntil = Date.now() + 5 * 60 * 1000;
+        }
+      }
+    }
+
+    // Pass 2: Direct Gemini Indian Legal Knowledge Synthesis (accurate for all public famous/infamous Indian cases)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (attempt > 0) await new Promise((r) => setTimeout(r, 1000));
+        const fallbackResp = await ai.models.generateContent({
+          model: "gemini-4-hydrogen",
+          contents: lookupPrompt,
+          config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          },
+        });
+        const text = (fallbackResp.text || "").trim();
+        if (text) {
+          return {
+            summary: text,
+            sources: officialLinks,
+          };
+        }
+      } catch {
+        // Retry once, then fall through to clean Pass 3 official eCourts directory guide
+      }
+    }
+  }
+
+  // Pass 3: Clean Honest Fallback + Direct Pre-Filled Official Links (NEVER substitute an unrelated case!)
+  const localMatches = searchCases(query, "all", "all", "all", 1);
+  const lines: string[] = [
+    `### Indian Case & Judgment Lookup: "${query}"`,
+    "",
+  ];
+  if (localMatches.length > 0) {
+    const top = localMatches[0];
+    lines.push(`• **Verified Landmark Match:** ${top.case_title} (${top.citation})`);
+    lines.push(`• **Court & Year:** ${top.court} (${top.year})`);
+    lines.push(`• **Legal Principle:** ${top.legal_principle}`);
+    lines.push(`• **Judgment Summary:** ${top.summary}`);
+    lines.push("");
+  } else {
+    lines.push(
+      `• **Direct Online Court Lookup Required:** No exact local copy was cached for "${query}". Tap the pre-filled **Indian Kanoon** or **eCourts Judgments** link below to read the exact official court judgment or daily order immediately.`
+    );
+    lines.push("");
+  }
+  lines.push(
+    "• **How to Pull Any Personal or Public Indian Court Order Free:** On **eCourts Judgments** (`judgments.ecourts.gov.in`), search by Party Name, Case Number, or Act across all High Courts & District Courts; on **eCourts Services** (`services.ecourts.gov.in`), enter your 16-digit CNR number to download signed orders."
+  );
+
+  return {
+    summary: lines.join("\n"),
+    sources: officialLinks,
+  };
 }
 
 // Guided Flow Definitions & Draft Generator (exact mirror of backend/flows.py)
@@ -1110,7 +1857,7 @@ function listFlowsSummary() {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "12mb" }));
 
   // Clean CORS headers for cross-origin local Vite/FastAPI usage
   app.use((req, res, next) => {
@@ -1189,13 +1936,15 @@ async function startServer() {
     });
   });
 
-  app.post("/api/chat", (req, res) => {
+  app.post("/api/chat", async (req, res) => {
     const {
       session_id = "guest-default",
       message = "",
       category = "cooperative",
       language = "en",
       case_context = null,
+      state_context = null,
+      document = null,
     } = req.body || {};
 
     const sess = getOrCreateSession(String(session_id));
@@ -1203,23 +1952,40 @@ async function startServer() {
     const lang = LANGUAGE_TEMPLATES[language] ? language : "en";
     const tpl = LANGUAGE_TEMPLATES[lang];
 
-    const { route, suggestedFlowId: initialFlowId } = classifyQuery(String(message), String(category));
+    const docTextSnippet =
+      document?.textContent ? String(document.textContent).slice(0, 500) : "";
+    const effectiveMessage = String(message || "").trim() || (document ? `Analyze this uploaded document (${document.name}) for legal compliance and my rights.` : "");
+
+    const {
+      route,
+      suggestedFlowId: initialFlowId,
+      routeReason,
+      knowledgeBase,
+    } = classifyQuery(`${effectiveMessage} ${docTextSnippet}`, String(category));
     let suggestedFlowId = initialFlowId;
 
-    // Conversation memory context enrichment
-    const recentUsers = sess.history.slice(-4).filter((m) => m.role === "user").map((m) => m.content);
-    let augmentedQuery = String(message);
-    if (augmentedQuery.trim().split(/\s+/).length <= 5 && recentUsers.length > 0) {
-      augmentedQuery = `${recentUsers[recentUsers.length - 1]} ${augmentedQuery}`;
+    // Conversation memory context enrichment for short follow-ups
+    const recentUsers = sess.history.slice(-6).filter((m) => m.role === "user").map((m) => m.content);
+    let augmentedQuery = `${effectiveMessage} ${docTextSnippet}`.trim();
+    if (effectiveMessage.split(/\s+/).length <= 6 && recentUsers.length > 0 && !docTextSnippet) {
+      augmentedQuery = `${recentUsers[recentUsers.length - 1]} ${effectiveMessage}`;
     }
     if (case_context) {
       augmentedQuery = `${case_context.case_title || ""} ${case_context.legal_principle || ""} ${augmentedQuery}`;
     }
 
-    const matchedLaws = searchLaws(augmentedQuery, String(category), 2);
+    const searchCategory =
+      route === "governance_procedural"
+        ? "cooperative"
+        : route === "case_search"
+        ? "all"
+        : String(category);
+
+    const scoredLaws = searchLawsWithScores(augmentedQuery, searchCategory, route, 3);
+    const matchedLaws = scoredLaws.map((s) => s.doc);
     const matchedCases = searchCases(
       augmentedQuery,
-      route === "case_search" ? "all" : String(category),
+      route === "case_search" ? "all" : searchCategory,
       "all",
       "all",
       2
@@ -1229,67 +1995,95 @@ async function startServer() {
       suggestedFlowId = matchedLaws[0].related_flow_id;
     }
 
-    const lines: string[] = [tpl.intro, ""];
+    const citations = matchedLaws.map((law) => ({
+      id: law.id,
+      title: law.title,
+      statute: law.statute,
+      section: law.section,
+      category: law.category,
+    }));
 
-    if (case_context) {
-      lines.push(
-        `**${tpl.case_context_note}:** ${case_context.case_title} (${case_context.citation}, ${case_context.court}, ${case_context.year})`
-      );
-      lines.push(`• **Core Principle:** ${case_context.legal_principle || ""}`);
-      lines.push(`• **Case Summary:** ${case_context.summary || ""}`);
-      lines.push("");
-    }
+    const retrievedChunks = scoredLaws.map(({ doc, relevance }) => ({
+      id: doc.id,
+      title: doc.title,
+      statute: doc.statute,
+      section: doc.section,
+      route_type: doc.route_type,
+      relevance,
+    }));
 
-    const citations: Array<{
-      id: string;
-      title: string;
-      statute: string;
-      section: string;
-      category: string;
-    }> = [];
+    // Try conversational multilingual RAG synthesis via Gemini 4 Hydrogen (server-side)
+    const suggestedFlowTitle =
+      suggestedFlowId && GUIDED_FLOWS[suggestedFlowId]
+        ? GUIDED_FLOWS[suggestedFlowId].title
+        : null;
 
-    if (matchedLaws.length > 0) {
-      const primary = matchedLaws[0];
-      lines.push(`### ${primary.title}`);
-      lines.push(`*${primary.statute} — ${primary.section}*`);
-      lines.push("");
-      lines.push(primary.summary);
-      lines.push("");
-      lines.push(`**${tpl.key_points_hdr}:**`);
-      for (const pt of primary.key_points) {
-        lines.push(`• ${pt}`);
+    const synth = await synthesizeMultilingualRagReply({
+      userMessage: effectiveMessage,
+      language: lang,
+      route,
+      knowledgeBase: document ? `${knowledgeBase} + Uploaded Document (${document.name})` : knowledgeBase,
+      matchedLaws,
+      matchedCases,
+      caseContext: case_context,
+      stateContext: state_context,
+      recentHistory: sess.history.slice(-6).map((h) => ({ role: h.role, content: h.content })),
+      suggestedFlowTitle,
+      attachedDoc: document,
+    });
+
+    let replyText = synth.text || "";
+    const ragMode = synth.text ? "hybrid_gemini_rag" : "tfidf_rag";
+
+    // Deterministic zero-key TF-IDF RAG Assembler fallback
+    if (!replyText) {
+      const lines: string[] = [tpl.intro, ""];
+
+      if (case_context) {
+        lines.push(
+          `**${tpl.case_context_note}:** ${case_context.case_title} (${case_context.citation}, ${case_context.court}, ${case_context.year})`
+        );
+        lines.push(`• **Core Principle:** ${case_context.legal_principle || ""}`);
+        lines.push(`• **Case Summary:** ${case_context.summary || ""}`);
+        lines.push("");
       }
-      lines.push("");
-      lines.push(`**${tpl.remedy_hdr}:** ${primary.remedy}`);
-      if (primary.helpline) {
-        lines.push(`**${tpl.helpline_hdr}:** ${primary.helpline}`);
+
+      if (matchedLaws.length > 0) {
+        const primary = matchedLaws[0];
+        lines.push(`### ${primary.title}`);
+        lines.push(`*${primary.statute} — ${primary.section}*`);
+        lines.push("");
+        lines.push(primary.summary);
+        if (state_context?.actName && primary.category === "cooperative") {
+          lines.push(`• **Selected State Jurisdiction:** ${state_context.actName} (${state_context.disputeSection || "State Registrar"})`);
+        }
+        lines.push("");
+        lines.push(`**${tpl.key_points_hdr}:**`);
+        for (const pt of primary.key_points) {
+          lines.push(`• ${pt}`);
+        }
+        lines.push("");
+        lines.push(`**${tpl.remedy_hdr}:** ${primary.remedy}`);
+        if (primary.helpline) {
+          lines.push(`**${tpl.helpline_hdr}:** ${primary.helpline}`);
+        }
       }
 
-      for (const law of matchedLaws) {
-        citations.push({
-          id: law.id,
-          title: law.title,
-          statute: law.statute,
-          section: law.section,
-          category: law.category,
-        });
+      if (matchedCases.length > 0 && (route === "case_search" || !case_context)) {
+        lines.push("");
+        lines.push(`**${tpl.cases_hdr}:**`);
+        for (const c of matchedCases.slice(0, 2)) {
+          lines.push(`• **${c.case_title}** (${c.citation}, ${c.court}, ${c.year}): ${c.legal_principle}`);
+        }
       }
-    }
 
-    if (matchedCases.length > 0 && (route === "case_search" || !case_context)) {
-      lines.push("");
-      lines.push(`**${tpl.cases_hdr}:**`);
-      for (const c of matchedCases.slice(0, 2)) {
-        lines.push(`• **${c.case_title}** (${c.citation}, ${c.court}, ${c.year}): ${c.legal_principle}`);
+      if (route === "guided_flow" && suggestedFlowTitle) {
+        lines.push("");
+        lines.push(`→ ${tpl.flow_hint} (**${suggestedFlowTitle}**)`);
       }
-    }
 
-    if (route === "guided_flow" && suggestedFlowId && GUIDED_FLOWS[suggestedFlowId]) {
-      lines.push("");
-      lines.push(`→ ${tpl.flow_hint} (**${GUIDED_FLOWS[suggestedFlowId].title}**)`);
+      replyText = lines.join("\n").trim();
     }
-
-    const replyText = lines.join("\n").trim();
 
     const followups: string[] = [];
     if (suggestedFlowId && GUIDED_FLOWS[suggestedFlowId]) {
@@ -1321,6 +2115,11 @@ async function startServer() {
     res.json({
       reply: replyText,
       route,
+      route_reason: routeReason,
+      knowledge_base: knowledgeBase,
+      rag_mode: ragMode,
+      rag_warning: synth.warning || null,
+      retrieved_chunks: retrievedChunks,
       citations,
       related_cases: matchedCases.slice(0, 2),
       suggested_flow_id: suggestedFlowId,
@@ -1330,7 +2129,7 @@ async function startServer() {
     });
   });
 
-  app.post("/api/flow/step", (req, res) => {
+  app.post("/api/flow/step", async (req, res) => {
     const {
       session_id = "guest-default",
       flow_id,
@@ -1339,10 +2138,12 @@ async function startServer() {
       answers = null,
       action = "next",
       state_context = null,
+      language = "en",
     } = req.body || {};
 
     const sess = getOrCreateSession(String(session_id));
     const istTs = nowIstStr();
+    const lang = LANGUAGE_TEMPLATES[language] ? String(language) : "en";
     const flow = GUIDED_FLOWS[String(flow_id)];
 
     if (!flow) {
@@ -1360,14 +2161,16 @@ async function startServer() {
       state = { answers: {}, step_index: 0 };
       sess.flow_states[flow.id] = state;
       saveSessions();
+      const loc = await translateFlowStepIfNeeded(flow.id, 0, flow.title, steps[0], lang);
       res.json({
         flow_id: flow.id,
-        title: flow.title,
+        title: loc.title,
         completed: false,
         step_index: 0,
         total_steps: steps.length,
-        current_step: steps[0],
+        current_step: loc.step,
         answers: state.answers,
+        language: lang,
         ist_timestamp: istTs,
       });
       return;
@@ -1382,14 +2185,16 @@ async function startServer() {
       state.step_index = prevIdx;
       sess.flow_states[flow.id] = state;
       saveSessions();
+      const loc = await translateFlowStepIfNeeded(flow.id, prevIdx, flow.title, steps[prevIdx], lang);
       res.json({
         flow_id: flow.id,
-        title: flow.title,
+        title: loc.title,
         completed: false,
         step_index: prevIdx,
         total_steps: steps.length,
-        current_step: steps[prevIdx],
+        current_step: loc.step,
         answers: state.answers,
+        language: lang,
         ist_timestamp: istTs,
       });
       return;
@@ -1397,19 +2202,21 @@ async function startServer() {
 
     const nextIdx = Number(step_index) + 1;
     if (nextIdx >= steps.length || action === "submit") {
-      const result = generateFinalDraft(flow.id, state.answers, istTs, state_context);
+      const baseResult = generateFinalDraft(flow.id, state.answers, istTs, state_context);
+      const translatedResult = await translateFinalDraftIfNeeded(baseResult, lang);
       state.step_index = steps.length;
       state.completed_ist = istTs;
       sess.flow_states[flow.id] = state;
       saveSessions();
       res.json({
         flow_id: flow.id,
-        title: flow.title,
+        title: translatedResult.draft_title || flow.title,
         completed: true,
         step_index: steps.length,
         total_steps: steps.length,
         answers: state.answers,
-        result,
+        result: translatedResult,
+        language: lang,
         ist_timestamp: istTs,
       });
       return;
@@ -1418,14 +2225,16 @@ async function startServer() {
     state.step_index = nextIdx;
     sess.flow_states[flow.id] = state;
     saveSessions();
+    const loc = await translateFlowStepIfNeeded(flow.id, nextIdx, flow.title, steps[nextIdx], lang);
     res.json({
       flow_id: flow.id,
-      title: flow.title,
+      title: loc.title,
       completed: false,
       step_index: nextIdx,
       total_steps: steps.length,
-      current_step: steps[nextIdx],
+      current_step: loc.step,
       answers: state.answers,
+      language: lang,
       ist_timestamp: istTs,
     });
   });
@@ -1436,12 +2245,30 @@ async function startServer() {
     const court = String(req.query.court || "all");
     const year = String(req.query.year || "all");
 
-    const results = searchCases(q, category, court, year);
+    const results = searchCases(q, category, court, year, 120);
     res.json({
       query: q,
       filters: { category, court, year },
       total: results.length,
       cases: results,
+      ist_timestamp: nowIstStr(),
+    });
+  });
+
+  app.post("/api/cases/live-search", async (req, res) => {
+    const { query = "", language = "en" } = req.body || {};
+    const q = String(query || "").trim();
+    if (!q) {
+      res.status(400).json({ error: "Please enter a case name, party name, CNR, or legal topic." });
+      return;
+    }
+    const lang = LANGUAGE_TEMPLATES[language] ? String(language) : "en";
+    const live = await searchLiveOnlineIndianCases(q, lang);
+    res.json({
+      query: q,
+      summary: live.summary,
+      sources: live.sources,
+      error: live.error || null,
       ist_timestamp: nowIstStr(),
     });
   });

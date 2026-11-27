@@ -13,11 +13,13 @@ import {
   Scale,
   Search,
   Shield,
+  Sparkles,
   User,
   Users,
   X,
 } from "lucide-react";
 import {
+  AttachedDocumentPayload,
   CasePrecedent,
   ChatMessage,
   CitizenProfile,
@@ -35,6 +37,7 @@ import {
   PORTALS,
   UI_I18N,
 } from "./data/portalsAndI18n";
+import { STATE_COOP_ACTS } from "./data/indianStatesAndChecklists";
 import {
   fetchHealth,
   fetchKnowledge,
@@ -49,6 +52,10 @@ import { GuidedFlowsWorkspace } from "./components/GuidedFlowsWorkspace";
 import { CaseSearchWorkspace } from "./components/CaseSearchWorkspace";
 import { BookmarksWorkspace } from "./components/BookmarksWorkspace";
 import { SignInModal } from "./components/SignInModal";
+import {
+  DemoScenario,
+  DemoScenariosDrawer,
+} from "./components/DemoScenariosDrawer";
 
 const STORAGE_KEYS = {
   sessionId: "nyayasetu_session_id",
@@ -127,12 +134,14 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [signInOpen, setSignInOpen] = useState<boolean>(false);
+  const [demoDrawerOpen, setDemoDrawerOpen] = useState<boolean>(false);
+  const [sideRailsHiddenByScroll, setSideRailsHiddenByScroll] = useState<boolean>(false);
 
   const [health, setHealth] = useState<HealthStatus>({
     status: "online",
     ist_time: formatCurrentIst(),
-    total_laws: 36,
-    total_cases: 23,
+    total_laws: 45,
+    total_cases: 92,
   });
 
   const [laws, setLaws] = useState<LawArticle[]>([]);
@@ -177,6 +186,7 @@ export default function App() {
   const [activeCaseContext, setActiveCaseContext] = useState<CasePrecedent | null>(null);
   const [pendingFlowId, setPendingFlowId] = useState<string | null>(null);
   const [caseSearchCategory, setCaseSearchCategory] = useState<PortalId | "all">("all");
+  const [pendingCaseQuery, setPendingCaseQuery] = useState<string | null>(null);
 
   // Touch Swipe Gesture Tracking (Mobile & Touch Laptop)
   const touchStartRef = useRef<{ x: number; y: number; time: number; ignore: boolean } | null>(null);
@@ -200,6 +210,21 @@ export default function App() {
     document.documentElement.style.fontSize = `${FONT_SCALES[safeIdx]}%`;
     safeStorageSet(STORAGE_KEYS.fontScale, JSON.stringify(safeIdx));
   }, [fontScaleIdx]);
+
+  // Smoothly tuck away compact Left Legal Portals & Right Emergency Numbers panels on scroll
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      setSideRailsHiddenByScroll((prev) => {
+        if (!prev && y > 170) return true;
+        if (prev && y < 90) return false;
+        return prev;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Laptop Keyboard Left/Right Quick View Switching (Alt + ArrowLeft / ArrowRight)
   useEffect(() => {
@@ -326,28 +351,44 @@ export default function App() {
   const handleSendMessage = async (
     text: string,
     overridePortal?: PortalId,
-    overrideCase?: CasePrecedent | null
+    overrideCase?: CasePrecedent | null,
+    attachedDoc?: AttachedDocumentPayload | null,
+    overrideLanguage?: LanguageCode,
+    overrideStateCode?: string
   ) => {
     const portalToUse = overridePortal || activePortal;
     const caseToUse = overrideCase !== undefined ? overrideCase : activeCaseContext;
+    const langToUse = overrideLanguage || language;
+    const stateCodeToUse = overrideStateCode || selectedStateCode;
+
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
       content: text,
       ist_timestamp: formatCurrentIst(),
       case_context_title: caseToUse?.case_title,
+      document_name: attachedDoc?.name,
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setChatSending(true);
 
     try {
+      const stateAct =
+        STATE_COOP_ACTS.find((s) => s.code === stateCodeToUse) || STATE_COOP_ACTS[0];
       const resp = await sendChatQuery({
         session_id: sessionId,
         message: text,
         category: portalToUse,
-        language,
+        language: langToUse,
         case_context: caseToUse,
+        document: attachedDoc || null,
+        state_context: {
+          stateName: stateAct.state,
+          actName: stateAct.actName,
+          registrarTitle: stateAct.registrarTitle,
+          disputeSection: stateAct.disputeSection,
+        },
       });
 
       const botMsg: ChatMessage = {
@@ -356,6 +397,11 @@ export default function App() {
         content: resp.reply,
         ist_timestamp: resp.ist_timestamp,
         route: resp.route,
+        route_reason: resp.route_reason,
+        knowledge_base: resp.knowledge_base,
+        rag_mode: resp.rag_mode,
+        rag_warning: resp.rag_warning,
+        retrieved_chunks: resp.retrieved_chunks,
         citations: resp.citations,
         related_cases: resp.related_cases,
         suggested_flow_id: resp.suggested_flow_id,
@@ -364,6 +410,49 @@ export default function App() {
       setMessages((prev) => [...prev, botMsg]);
     } finally {
       setChatSending(false);
+    }
+  };
+
+  const handleRunDemoScenario = (scenario: DemoScenario) => {
+    setLanguage(scenario.language);
+    setActivePortal(scenario.portal);
+    if (scenario.stateCode) {
+      setSelectedStateCode(scenario.stateCode);
+    }
+
+    if (scenario.action === "chat" && scenario.prompt) {
+      setActiveCaseContext(null);
+      navigateView("chat");
+      handleSendMessage(
+        scenario.prompt,
+        scenario.portal,
+        null,
+        null,
+        scenario.language,
+        scenario.stateCode
+      );
+    } else if (scenario.action === "doc_demo" && scenario.prompt && scenario.sampleDocText) {
+      setActiveCaseContext(null);
+      navigateView("chat");
+      handleSendMessage(
+        scenario.prompt,
+        scenario.portal,
+        null,
+        {
+          name: scenario.sampleDocName || "Sample_Society_Notice.txt",
+          mimeType: "text/plain",
+          textContent: scenario.sampleDocText,
+        },
+        scenario.language,
+        scenario.stateCode
+      );
+    } else if (scenario.action === "flow" && scenario.flowId) {
+      setPendingFlowId(scenario.flowId);
+      navigateView("flows");
+    } else if (scenario.action === "cases") {
+      setCaseSearchCategory("all");
+      setPendingCaseQuery(scenario.caseQuery || "D.K. Basu");
+      navigateView("cases");
     }
   };
 
@@ -472,33 +561,73 @@ export default function App() {
             </button>
           </div>
 
-          {/* Zone 2: Live IST Clock & Backend Status (Desktop & Wide Tablet only so mobile never collides) */}
-          <div className="hidden xl:flex items-center gap-4 shrink-0">
-            <IstClock />
-            <span className="text-slate-600" aria-hidden="true">
-              ·
-            </span>
-            <div className="flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  health.status === "online" ? "bg-emerald-400" : "bg-amber-400"
-                }`}
-                aria-hidden="true"
-              />
-              <span
-                className={
-                  health.status === "online"
-                    ? "text-emerald-300 font-medium"
-                    : "text-amber-300 font-medium"
-                }
+          {/* Zone 2: Live IST Clock & Backend Status OR Compact Workspace Nav when Scrolled Down */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {sideRailsHiddenByScroll ? (
+              <nav
+                aria-label="Quick Top Workspace Switcher"
+                className="flex items-center gap-1 bg-slate-800/80 border border-slate-700/80 rounded-lg p-0.5 animate-fade-in"
               >
-                {health.status === "online" ? "Backend Online" : "Reconnecting"}
-              </span>
-            </div>
+                {[
+                  { id: "portals" as WorkspaceView, label: "Portals" },
+                  { id: "chat" as WorkspaceView, label: "AI Chat" },
+                  { id: "flows" as WorkspaceView, label: "Guided Flows" },
+                  { id: "cases" as WorkspaceView, label: "Case Search" },
+                  { id: "bookmarks" as WorkspaceView, label: "Saved" },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigateView(item.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      activeView === item.id
+                        ? "bg-amber-600 text-white"
+                        : "text-slate-300 hover:text-white hover:bg-slate-700/70"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            ) : (
+              <div className="hidden xl:flex items-center gap-4 shrink-0">
+                <IstClock />
+                <span className="text-slate-600" aria-hidden="true">
+                  ·
+                </span>
+                <div className="flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      health.status === "online" ? "bg-emerald-400" : "bg-amber-400"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={
+                      health.status === "online"
+                        ? "text-emerald-300 font-medium"
+                        : "text-amber-300 font-medium"
+                    }
+                  >
+                    {health.status === "online" ? "Backend Online" : "Reconnecting"}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Zone 3: Text Size Toggle (Desktop/Tablet) + Language Selector + Sign In */}
+          {/* Zone 3: Demo Scenarios + Text Size Toggle + Language Selector + Sign In */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDemoDrawerOpen(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
+              title="Open one-click live demo scenarios"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline">Demos</span>
+            </button>
+
             {/* A- / A+ Readability Control (Desktop & Tablet) */}
             <div
               className="hidden sm:inline-flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5 shrink-0"
@@ -691,15 +820,19 @@ export default function App() {
         </div>
       )}
 
-      {/* Main 3-Column Responsive Application Layout */}
-      <div className="flex-1 flex min-h-0">
-        {/* Left Collapsible Navigation Sidebar (Desktop / PC) */}
+      {/* Main 3-Column Responsive Application Layout (items-start prevents full-page-tall sidebars!) */}
+      <div className="flex-1 flex items-start min-h-0">
+        {/* Left Collapsible Compact Navigation Card (Desktop / PC — never stretches full page & smoothly fades away on scroll) */}
         <aside
-          className={`hidden lg:flex flex-col bg-[#0F172A] text-slate-200 border-r border-slate-800 transition-all duration-200 shrink-0 no-print ${
-            sidebarCollapsed ? "w-[72px]" : "w-[256px]"
+          className={`hidden lg:flex flex-col self-start mt-6 ml-4 bg-[#0F172A] text-slate-200 border border-slate-800 rounded-2xl shadow-sm shrink-0 no-print transition-all duration-300 ease-out origin-top ${
+            sidebarCollapsed ? "w-[72px]" : "w-[244px]"
+          } ${
+            sideRailsHiddenByScroll && activeView !== "chat"
+              ? "opacity-0 -translate-y-4 scale-[0.98] pointer-events-none"
+              : "opacity-100 translate-y-0 scale-100"
           }`}
         >
-          <div className="p-3 flex items-center justify-between border-b border-slate-800/80">
+          <div className="px-3 py-2.5 flex items-center justify-between border-b border-slate-800/80">
             {!sidebarCollapsed && (
               <span className="text-xs font-medium text-slate-400 px-2 truncate">
                 {profile.signed_in ? profile.name : t.guestLabel}
@@ -720,7 +853,7 @@ export default function App() {
             </button>
           </div>
 
-          <nav className="p-3 space-y-1" aria-label="Primary Workspace Navigation">
+          <nav className="p-2.5 space-y-1" aria-label="Primary Workspace Navigation">
             {[
               { id: "portals" as WorkspaceView, label: t.navPortals, icon: <Landmark className="w-4 h-4 shrink-0" /> },
               { id: "chat" as WorkspaceView, label: t.navChat, icon: <MessageSquare className="w-4 h-4 shrink-0" /> },
@@ -740,7 +873,7 @@ export default function App() {
                   type="button"
                   onClick={() => navigateView(item.id)}
                   title={item.label}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer min-h-[42px] ${
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer min-h-[38px] ${
                     active
                       ? "bg-amber-600 text-white"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -764,10 +897,10 @@ export default function App() {
             })}
           </nav>
 
-          {/* 5 Legal Portals Direct Switcher */}
-          <div className="px-3 pt-4 pb-3 border-t border-slate-800/80 space-y-1 flex-1 overflow-y-auto">
+          {/* 5 Legal Portals Direct Switcher — Compact Card Section */}
+          <div className="px-2.5 pt-3 pb-2.5 border-t border-slate-800/80 space-y-0.5">
             {!sidebarCollapsed && (
-              <div className="px-3 pb-1.5 text-[11px] font-medium text-slate-400">
+              <div className="px-3 pb-1 text-[11px] font-medium text-slate-400">
                 5 Legal Portals
               </div>
             )}
@@ -782,7 +915,7 @@ export default function App() {
                     if (activeView !== "chat") navigateView("portals");
                   }}
                   title={p.name}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer min-h-[38px] ${
+                  className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer min-h-[34px] ${
                     selected
                       ? "bg-slate-800 text-amber-400 font-semibold"
                       : "text-slate-300 hover:bg-slate-800/60 hover:text-white"
@@ -798,26 +931,26 @@ export default function App() {
           </div>
 
           {!sidebarCollapsed && (
-            <div className="p-4 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-1">
+            <div className="px-4 py-3 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-0.5">
               <div className="text-slate-200 font-medium">
                 सत्यमेव जयते · Civic Desk
               </div>
               <div className="font-mono-tabular text-slate-400">
-                {health.total_laws} Laws · {health.total_cases} Precedents
+                {health.total_laws} Laws · {health.total_cases} Cases
               </div>
             </div>
           )}
         </aside>
 
-        {/* Central Workspace with Natural Document Scroll & Spacious Breathing Room */}
+        {/* Central Workspace with Symmetrical Laptop Indentation & Spacious Breathing Room */}
         <main
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="flex-1 min-w-0 px-4 sm:px-8 py-5 sm:py-8 pb-24 lg:pb-8"
+          className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 pb-24 lg:pb-10"
         >
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Slim non-sticky live IST + Backend Status Bar on Mobile/Tablet (< xl) */}
-            <div className="xl:hidden flex flex-wrap items-center justify-between gap-2 mb-5 px-1 text-xs text-slate-500 no-print">
+            <div className="xl:hidden flex flex-wrap items-center justify-between gap-2 mb-5 text-xs text-slate-500 no-print">
               <div className="text-slate-700 [&_span]:text-slate-600">
                 <IstClock compact />
               </div>
@@ -852,21 +985,29 @@ export default function App() {
                   setCaseSearchCategory(portal);
                   navigateView("cases");
                 }}
+                onOpenDemoDrawer={() => setDemoDrawerOpen(true)}
               />
             )}
 
             {activeView === "chat" && (
               <ChatWorkspace
+                sessionId={sessionId}
                 activePortal={activePortal}
                 onSelectPortal={setActivePortal}
                 language={language}
+                selectedStateCode={selectedStateCode}
                 messages={messages}
                 sending={chatSending}
                 activeCaseContext={activeCaseContext}
                 onClearCaseContext={() => setActiveCaseContext(null)}
-                onSendMessage={(msg) => handleSendMessage(msg)}
+                onSendMessage={(msg, doc) => handleSendMessage(msg, undefined, undefined, doc)}
+                onAppendMessages={(newMsgs) =>
+                  setMessages((prev) => [...prev, ...newMsgs])
+                }
+                onSaveDraft={handleSaveDraft}
                 onClearChat={handleClearChat}
                 onLaunchFlow={handleLaunchFlow}
+                onOpenDemoDrawer={() => setDemoDrawerOpen(true)}
               />
             )}
 
@@ -875,6 +1016,7 @@ export default function App() {
                 sessionId={sessionId}
                 flows={flows}
                 initialFlowId={pendingFlowId}
+                language={language}
                 selectedStateCode={selectedStateCode}
                 onSelectStateCode={setSelectedStateCode}
                 onClearInitialFlow={() => setPendingFlowId(null)}
@@ -885,6 +1027,8 @@ export default function App() {
             {activeView === "cases" && (
               <CaseSearchWorkspace
                 initialCategory={caseSearchCategory}
+                initialQuery={pendingCaseQuery || undefined}
+                onClearInitialQuery={() => setPendingCaseQuery(null)}
                 language={language}
                 bookmarkedIds={bookmarkedIds}
                 onToggleBookmark={handleToggleBookmark}
@@ -910,10 +1054,16 @@ export default function App() {
           </div>
         </main>
 
-        {/* Right Quick-Reference Panel (Desktop 2XL) */}
-        <aside className="hidden 2xl:flex flex-col w-[300px] shrink-0 bg-white border-l border-slate-200 p-6 space-y-7 overflow-y-auto no-print">
+        {/* Right Compact Emergency & Reference Card (Desktop 2XL — self-start compact box that smoothly fades out on scroll) */}
+        <aside
+          className={`hidden 2xl:flex flex-col self-start mt-6 mr-4 w-[280px] shrink-0 bg-white border border-slate-200 rounded-2xl shadow-xs p-5 space-y-5 no-print transition-all duration-300 ease-out origin-top ${
+            sideRailsHiddenByScroll && activeView !== "chat"
+              ? "opacity-0 -translate-y-4 scale-[0.98] pointer-events-none"
+              : "opacity-100 translate-y-0 scale-100"
+          }`}
+        >
           <section>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 mb-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 mb-2.5">
               <PhoneCall className="w-3.5 h-3.5 text-amber-600" />
               <span>National Helplines (24×7)</span>
             </div>
@@ -928,7 +1078,7 @@ export default function App() {
               ].map((h) => (
                 <div
                   key={h.num}
-                  className="py-2.5 flex items-center justify-between gap-2"
+                  className="py-2 flex items-center justify-between gap-2"
                 >
                   <span className="text-slate-600">{h.label}</span>
                   <span className="font-mono-tabular font-bold text-[#0F172A]">
@@ -939,8 +1089,8 @@ export default function App() {
             </div>
           </section>
 
-          <section className="pt-5 border-t border-slate-200">
-            <div className="flex items-center justify-between mb-3">
+          <section className="pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-between mb-2.5">
               <span className="text-xs font-semibold text-slate-900">
                 Indian Judiciary Hierarchy
               </span>
@@ -955,14 +1105,14 @@ export default function App() {
                 Explore
               </button>
             </div>
-            <ol className="space-y-3 text-xs">
+            <ol className="space-y-2 text-xs">
               {JUDICIARY_HIERARCHY.map((j) => (
-                <li key={j.tier} className="flex items-start gap-2.5">
+                <li key={j.tier} className="flex items-start gap-2">
                   <span className="font-mono-tabular text-amber-700 font-semibold">
                     {j.tier}
                   </span>
                   <div>
-                    <div className="font-medium text-slate-800">{j.court}</div>
+                    <div className="font-medium text-slate-800 leading-snug">{j.court}</div>
                     <div className="text-[11px] text-slate-500">{j.location}</div>
                   </div>
                 </li>
@@ -970,17 +1120,17 @@ export default function App() {
             </ol>
           </section>
 
-          <section className="pt-5 border-t border-slate-200">
-            <div className="text-xs font-semibold text-slate-900 mb-2.5">
+          <section className="pt-4 border-t border-slate-200">
+            <div className="text-xs font-semibold text-slate-900 mb-2">
               Quick Prompts · {activePortalMeta.shortName}
             </div>
-            <div className="space-y-2.5">
-              {activePortalMeta.quickQuestions.slice(0, 3).map((q) => (
+            <div className="space-y-2">
+              {activePortalMeta.quickQuestions.slice(0, 2).map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => handleAskQuestionFromPortal(q, activePortal)}
-                  className="w-full text-left text-xs text-slate-600 hover:text-[#0F172A] p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 transition-colors leading-relaxed cursor-pointer"
+                  className="w-full text-left text-xs text-slate-600 hover:text-[#0F172A] p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 transition-colors leading-relaxed cursor-pointer"
                 >
                   {q}
                 </button>
@@ -1024,6 +1174,12 @@ export default function App() {
         onClose={() => setSignInOpen(false)}
         onSubmit={handleProfileSave}
         onSignOut={handleSignOut}
+      />
+
+      <DemoScenariosDrawer
+        open={demoDrawerOpen}
+        onClose={() => setDemoDrawerOpen(false)}
+        onRunScenario={handleRunDemoScenario}
       />
     </div>
   );

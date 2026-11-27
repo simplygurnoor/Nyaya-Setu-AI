@@ -1,4 +1,5 @@
 import {
+  AttachedDocumentPayload,
   CasePrecedent,
   ChatCitation,
   CitizenProfile,
@@ -7,6 +8,7 @@ import {
   HealthStatus,
   LanguageCode,
   LawArticle,
+  LiveCaseSearchResponse,
   PortalId,
 } from "../types";
 import { formatCurrentIst } from "../components/IstClock";
@@ -87,6 +89,18 @@ export async function saveSessionLogin(
 export interface ChatApiResponse {
   reply: string;
   route: "governance_procedural" | "legal_constitutional" | "guided_flow" | "case_search";
+  route_reason?: string;
+  knowledge_base?: string;
+  rag_mode?: "hybrid_gemini_rag" | "tfidf_rag";
+  rag_warning?: string | null;
+  retrieved_chunks?: Array<{
+    id: string;
+    title: string;
+    statute: string;
+    section: string;
+    route_type: string;
+    relevance: number;
+  }>;
   citations: ChatCitation[];
   related_cases: CasePrecedent[];
   suggested_flow_id?: string | null;
@@ -101,6 +115,13 @@ export async function sendChatQuery(payload: {
   category: PortalId;
   language: LanguageCode;
   case_context?: CasePrecedent | null;
+  state_context?: {
+    stateName: string;
+    actName: string;
+    registrarTitle: string;
+    disputeSection: string;
+  } | null;
+  document?: AttachedDocumentPayload | null;
 }): Promise<ChatApiResponse> {
   try {
     const res = await fetch(apiUrl("/api/chat"), {
@@ -134,6 +155,7 @@ export async function advanceGuidedFlow(payload: {
   answer?: string | null;
   answers?: Record<string, string>;
   action: "start" | "next" | "back" | "submit";
+  language?: LanguageCode;
   state_context?: {
     actName: string;
     registrarTitle: string;
@@ -166,5 +188,18 @@ export async function searchLegalCases(params: {
     headers: { Accept: "application/json" },
   });
   if (!res.ok) throw new Error(`Case search failed (${res.status})`);
+  return res.json();
+}
+
+export async function searchLiveOnlineCases(
+  query: string,
+  language: LanguageCode
+): Promise<LiveCaseSearchResponse> {
+  const res = await fetch(apiUrl("/api/cases/live-search"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, language }),
+  });
+  if (!res.ok) throw new Error(`Live online case search failed (${res.status})`);
   return res.json();
 }

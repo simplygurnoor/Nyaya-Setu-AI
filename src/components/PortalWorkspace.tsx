@@ -12,6 +12,7 @@ import {
   Search,
   Send,
   Shield,
+  Sparkles,
   Users,
 } from "lucide-react";
 import { FlowSummary, LanguageCode, LawArticle, PortalId } from "../types";
@@ -24,7 +25,6 @@ import {
 import { NAMASTE_GREETING } from "../data/indianStatesAndChecklists";
 import { AshokaEmblem } from "./AshokaEmblem";
 import { CitizenToolkit } from "./CitizenToolkit";
-import { useHorizontalScroll } from "../utils/exportAndSwipe";
 
 interface PortalWorkspaceProps {
   activePortal: PortalId;
@@ -42,6 +42,7 @@ interface PortalWorkspaceProps {
   onAskQuestion: (question: string, portal: PortalId) => void;
   onLaunchFlow: (flowId: string) => void;
   onOpenCaseSearch: (portal: PortalId) => void;
+  onOpenDemoDrawer: () => void;
 }
 
 const PORTAL_ICON: Record<PortalId, React.ReactNode> = {
@@ -68,10 +69,10 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
   onAskQuestion,
   onLaunchFlow,
   onOpenCaseSearch,
+  onOpenDemoDrawer,
 }) => {
   const [expandedLawId, setExpandedLawId] = useState<string | null>(null);
   const [quickQuery, setQuickQuery] = useState<string>("");
-  const portalStripRef = useHorizontalScroll<HTMLDivElement>();
 
   const portalMeta = PORTALS.find((p) => p.id === activePortal) || PORTALS[0];
   const portalLaws = laws.filter((l) => l.category === activePortal);
@@ -88,7 +89,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
   };
 
   return (
-    <div className="space-y-10 animate-slide-up pb-14">
+    <div className="space-y-8 animate-slide-up pb-12">
       {/* Calm, Spacious Welcome Hero — Namaste + Ashoka Emblem + Satyameva Jayate */}
       <section className="bg-white border border-slate-200 rounded-2xl px-6 py-8 sm:px-10 sm:py-10">
         <div className="max-w-3xl mx-auto text-center space-y-5">
@@ -132,6 +133,17 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
             </button>
           </form>
 
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onOpenDemoDrawer}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-semibold hover:bg-amber-100 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <span>Try One-Click Demo Scenarios (Hindi, Marathi, Punjabi, Bylaws Audit)</span>
+            </button>
+          </div>
+
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-500 pt-1">
             <span>Free Legal Aid: <strong className="font-mono-tabular text-slate-800">15100</strong></span>
             <span aria-hidden="true">·</span>
@@ -144,15 +156,15 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         </div>
       </section>
 
-      {/* Spacious 5-Portal Selector (Finger & Trackpad Horizontal Scroll + Responsive Grid) */}
+      {/* Clean Symmetrical 5-Portal Grid (Flush Alignment on Laptop & Mobile) */}
       <section aria-label="Five Legal and Civic Portals" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">
               Choose a Legal Portal
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Tap or swipe across India&apos;s five civic &amp; cooperative helpdesks
+              India&apos;s five civic, constitutional, traffic, police-rights &amp; cooperative helpdesks
             </p>
           </div>
           <span className="text-xs font-mono-tabular text-slate-500">
@@ -160,11 +172,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
           </span>
         </div>
 
-        <div
-          ref={portalStripRef}
-          data-horizontal-scroll="true"
-          className="flex lg:grid lg:grid-cols-5 gap-3.5 overflow-x-auto pb-2 no-scrollbar"
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {PORTALS.map((portal) => {
             const isActive = portal.id === activePortal;
             const count = laws.filter((l) => l.category === portal.id).length;
@@ -176,7 +184,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   onSelectPortal(portal.id);
                   setExpandedLawId(null);
                 }}
-                className={`min-w-[220px] sm:min-w-[240px] lg:min-w-0 text-left p-5 rounded-2xl border transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
+                className={`w-full text-left p-5 rounded-2xl border transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
                   isActive
                     ? "bg-[#0F172A] text-white border-[#0F172A] shadow-sm"
                     : "bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50/70"
