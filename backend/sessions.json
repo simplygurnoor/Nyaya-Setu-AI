@@ -1,0 +1,50 @@
+{
+  "smoke1": {
+    "session_id": "smoke1",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 17:08:19 IST",
+    "last_active_ist": "27 Nov 2026 • 17:08:19 IST",
+    "history": [
+      {
+        "role": "user",
+        "content": "What are my voting rights in a cooperative society?",
+        "category": "cooperative",
+        "ist_timestamp": "27 Nov 2026 • 17:08:19 IST"
+      },
+      {
+        "role": "assistant",
+        "content": "भारतीय कानून, संविधान और सहकारी अधिनियम के प्रमाणित प्रावधानों के आधार पर जानकारी:\n\n### Member Voting Rights & One-Member-One-Vote Principle\n*Multi-State Cooperative Societies Act, 2002 (Amended 2023) & State Cooperative Acts — Section 31 & Model Bylaws Clause 19*\n\nEvery active member of a cooperative society has exactly one vote in the General Body regardless of the number of shares held. Voting must be exercised in person; proxies are generally prohibited except where specifically provided for institutional members.\n\n**प्रमुख कानूनी नियम और नागरिक अधिकार:**\n• Each individual member gets strictly ONE vote irrespective of share capital contributed.\n• Minimum qualifying membership period (commonly 12 months before the election date) and active participation (e.g., milk poured in dairy co-op or minimum transactions in PACS) may be required under State bylaws to qualify as an 'Active Member'.\n• Defaulters who have overdue loan instalments beyond the statutory grace period (usually 3 months) may be barred from contesting elections, though notice and hearing are mandatory before removing voting eligibility.\n• Final voters' list must be published at least 15–30 days prior to polling so aggrieved members can file objections with the Returning Officer.\n\n**आगे की कानूनी कार्रवाई / समाधान:** If your name is omitted from the voter list without notice, file a written objection with the Returning Officer / Cooperative Election Authority immediately, or petition the Registrar of Cooperative Societies under the election dispute section.\n\n**संबंधित न्यायालय / न्यायाधिकरण के फैसले:**\n• **Zoroastrian Cooperative Housing Society Ltd. v. District Registrar, Cooperative Societies** ((2005) 5 SCC 632, Supreme Court of India, 2005): Registered bylaws of a cooperative society form a binding contract between the society and its members; neither the managing committee nor members can act contrary to registered bylaws and the governing Cooperative Societies Act.\n• **Ramchandra Patil v. Managing Committee, Sahyadri Dairy Cooperative Society** (2022 Mah. Coop. Trib. 118, Maharashtra State Cooperative Appellate Court / Tribunal, 2022): A cooperative Managing Committee has zero unilateral authority to cancel membership or suspend voting rights without serving written notice, affording personal hearing, and obtaining a 2/3rd General Body resolution approved by the Registrar.",
+        "route": "governance_procedural",
+        "ist_timestamp": "27 Nov 2026 • 17:08:19 IST"
+      }
+    ],
+    "flow_states": {}
+  },
+  "test_pb": {
+    "session_id": "test_pb",
+    "profile": {
+      "name": "Guest Citizen",
+      "contact": "",
+      "signed_in": false
+    },
+    "created_ist": "27 Nov 2026 • 17:27:22 IST",
+    "last_active_ist": "27 Nov 2026 • 17:27:22 IST",
+    "history": [],
+    "flow_states": {
+      "coop_grievance_draft": {
+        "answers": {
+          "issue_type": "Refusal of Audit Reports",
+          "society_details": "Ludhiana Dairy Co-op",
+          "complainant_details": "Gurpreet Singh",
+          "incident_summary": "Audit report withheld"
+        },
+        "step_index": 4,
+        "completed_ist": "27 Nov 2026 • 17:27:22 IST"
+      }
+    }
+  }
+}

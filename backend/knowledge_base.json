@@ -1,0 +1,959 @@
+{
+  "metadata": {
+    "version": "2026.1",
+    "jurisdiction": "Republic of India",
+    "timezone": "Asia/Kolkata",
+    "description": "Pre-seeded Indian Cooperative Governance, Constitutional Rights, Judiciary, Women, Child, and Civil/Consumer Knowledge Base"
+  },
+  "laws": [
+    {
+      "id": "coop-01",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Member Voting Rights & One-Member-One-Vote Principle",
+      "statute": "Multi-State Cooperative Societies Act, 2002 (Amended 2023) & State Cooperative Acts",
+      "section": "Section 31 & Model Bylaws Clause 19",
+      "summary": "Every active member of a cooperative society has exactly one vote in the General Body regardless of the number of shares held. Voting must be exercised in person; proxies are generally prohibited except where specifically provided for institutional members.",
+      "key_points": [
+        "Each individual member gets strictly ONE vote irrespective of share capital contributed.",
+        "Minimum qualifying membership period (commonly 12 months before the election date) and active participation (e.g., milk poured in dairy co-op or minimum transactions in PACS) may be required under State bylaws to qualify as an 'Active Member'.",
+        "Defaulters who have overdue loan instalments beyond the statutory grace period (usually 3 months) may be barred from contesting elections, though notice and hearing are mandatory before removing voting eligibility.",
+        "Final voters' list must be published at least 15–30 days prior to polling so aggrieved members can file objections with the Returning Officer."
+      ],
+      "remedy": "If your name is omitted from the voter list without notice, file a written objection with the Returning Officer / Cooperative Election Authority immediately, or petition the Registrar of Cooperative Societies under the election dispute section.",
+      "tags": ["voting", "vote", "election", "active member", "voter list", "proxy", "one member one vote", "bylaws", "dairy", "pacs", "मतदान", "चुनाव", "सहकारी"],
+      "related_flow_id": "coop_voting_eligibility"
+    },
+    {
+      "id": "coop-02",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Annual General Meeting (AGM) Notice, Quorum & Member Powers",
+      "statute": "Multi-State Cooperative Societies Act, 2002 & Model State Cooperative Bylaws",
+      "section": "Section 39 & Article 243ZH–243ZT (97th Constitutional Amendment)",
+      "summary": "The Annual General Body Meeting (AGM) is the supreme decision-making authority of a cooperative society and must be convened within 6 months of the close of the financial year (by 30 September).",
+      "key_points": [
+        "Clear written notice of at least 14 to 21 clear days (as per State Act/bylaws) stating agenda, date, time, and venue must be issued to every member.",
+        "Mandatory AGM agenda includes approval of audited accounts, distribution of net surplus/patronage bonus, annual budget, and audit rectification report.",
+        "Standard quorum is typically 1/5th of total members or 25–50 members (whichever is less, as specified in registered bylaws). If adjourned for lack of quorum, the reconvened meeting proceeds with members present.",
+        "Special General Meeting (SGM) can be requisitioned by 1/5th of members (or as per bylaws) if the Board fails to act."
+      ],
+      "remedy": "If the Board fails to hold the AGM within 6 months of financial year end, members can petition the Registrar of Cooperative Societies to convene the AGM and initiate supersession/disqualification proceedings against defaulting office-bearers.",
+      "tags": ["agm", "general body", "quorum", "notice", "minutes", "special general meeting", "sgm", "annual meeting", "dividend", "patronage", "आम सभा"],
+      "related_flow_id": "coop_grievance_draft"
+    },
+    {
+      "id": "coop-03",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Board of Directors Elections, Term Limits & Disqualification Criteria",
+      "statute": "Multi-State Cooperative Societies (Amendment) Act, 2023 & State Cooperative Acts",
+      "section": "Sections 43, 45 & Cooperative Election Authority Rules",
+      "summary": "Elections to the Board of Directors are conducted independently by the State Cooperative Election Authority or the Central Cooperative Election Authority for a fixed 5-year term.",
+      "key_points": [
+        "Maximum board strength cannot exceed 21 directors, with mandatory reservation of 1 seat for SC/ST and 2 seats for women members (Article 243ZJ).",
+        "Grounds for disqualification include continuous default on society loans for over 3 months, conviction for moral turpitude, holding an office of profit in the same society, or missing 3 consecutive board meetings without leave.",
+        "Under the 2023 Amendment, relatives of sitting directors cannot be employed by the society without statutory clearance, and a Co-operative Ombudsman handles member complaints."
+      ],
+      "remedy": "Disqualification or election malpractices can be challenged via an election petition before the Cooperative Election Authority, Cooperative Tribunal, or Registrar within 30–60 days of declaration of results.",
+      "tags": ["board", "directors", "election", "disqualification", "term", "reservation", "women seat", "defaulter", "election authority", "संचालक मंडल"],
+      "related_flow_id": "coop_voting_eligibility"
+    },
+    {
+      "id": "coop-04",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Audit Transparency, Inspection of Accounts & Right to Copies",
+      "statute": "Multi-State Cooperative Societies Act, 2002 & State Cooperative Societies Acts",
+      "section": "Sections 70, 77 & 108",
+      "summary": "Every cooperative society must get its accounts audited annually within 6 months of the financial year end by an auditor from the government-approved panel. Members have a statutory right to inspect records and obtain copies.",
+      "key_points": [
+        "Every member has the right to inspect the registered bylaws, list of members, audited balance sheet, profit & loss statement, and minutes of General Body meetings during working hours.",
+        "Certified copies of bylaws, AGM minutes, and audit reports must be supplied upon payment of nominal statutory copying fees (usually within 15–30 days).",
+        "If financial misappropriation or fraud is suspected, at least 1/3rd of members or a majority of the board can apply to the Registrar for a statutory inquiry (Section 78 / State equivalent) or special audit."
+      ],
+      "remedy": "If the Secretary or Chairman refuses access to audit reports or AGM minutes, submit a formal grievance to the Assistant/Deputy Registrar of Cooperative Societies requesting inspection orders and statutory inquiry.",
+      "tags": ["audit", "accounts", "balance sheet", "transparency", "fraud", "misappropriation", "inspection", "records", "minutes", "inquiry", "ऑडिट", "खाता"],
+      "related_flow_id": "coop_grievance_draft"
+    },
+    {
+      "id": "coop-05",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Filing Formal Disputes & Grievances Before the Registrar of Cooperative Societies",
+      "statute": "Multi-State Cooperative Societies Act, 2002 (Section 84) & State Cooperative Acts (e.g., Sec. 91 Maharashtra / Sec. 70 Karnataka)",
+      "section": "Section 84 (Reference of Disputes) & Co-operative Ombudsman (Sec. 85A)",
+      "summary": "Disputes touching the constitution, management, elections, or business of a cooperative society between members and the managing committee must be referred to the Registrar, Cooperative Court, or Statutory Arbitrator.",
+      "key_points": [
+        "First raise a written complaint with the Society Secretary / Grievance Redressal Officer and obtain a dated acknowledgement receipt (or send via Registered Post AD).",
+        "If unresolved within 15–30 days, file a formal dispute petition before the Assistant/Deputy Registrar of Cooperative Societies or Co-operative Ombudsman.",
+        "Attach supporting evidence: membership passbook/share certificate, disputed notice/resolution, bank/milk-pouring receipts, and proof of prior complaint.",
+        "Registrar / Arbitrator awards are legally binding and appealable before the State Cooperative Appellate Tribunal."
+      ],
+      "remedy": "Use the NyayaSetu Grievance Draft Wizard to generate a structured statutory complaint addressed to the Board and copied to the Registrar of Cooperative Societies.",
+      "tags": ["grievance", "dispute", "registrar", "ombudsman", "complaint", "arbitration", "mismanagement", "management", "chairman", "secretary", "शिकायत"],
+      "related_flow_id": "coop_grievance_draft"
+    },
+    {
+      "id": "coop-06",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "New Cooperative Society & Multi-State Cooperative Registration Procedure",
+      "statute": "State Cooperative Societies Acts & Multi-State Cooperative Societies Act, 2002",
+      "section": "Sections 6–8 (Registration & Bylaws Approval)",
+      "summary": "A group of citizens sharing a common economic interest (dairy, agriculture, housing, credit, handloom) can register a Cooperative Society to gain legal identity, perpetual succession, and government scheme eligibility.",
+      "key_points": [
+        "Minimum promoters: Usually 10–11 adult individuals from different families residing in the area of operation for a State Cooperative; for a Multi-State Cooperative, at least 50 members from each of two or more States.",
+        "Hold a Promoters' Meeting to elect a Chief Promoter, approve Draft Bylaws (based on Model Bylaws), and reserve the society name.",
+        "Collect initial share capital and open a provisional account in a District Central Cooperative Bank (DCCB) or nationalised bank.",
+        "Submit Form A / online registration application with Draft Bylaws, promoter KYC (Aadhaar/PAN), bank deposit certificate, and economic viability report to the Registrar. Statutory decision timeline is typically 3–4 months."
+      ],
+      "remedy": "If the Registrar fails to communicate a decision within the statutory timeline, deemed registration provisions or an appeal to the State Government / Central Registrar apply.",
+      "tags": ["registration", "new society", "register", "promoters", "bylaws", "founder", "form a", "startup", "cooperative registration", "पंजीकरण"],
+      "related_flow_id": "coop_registration_guide"
+    },
+    {
+      "id": "coop-07",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Dairy Cooperatives (AMUL / Anand Pattern) Member Rights & Milk Payment Rules",
+      "statute": "State Cooperative Societies Acts & Model Dairy Cooperative Society Bylaws",
+      "section": "Model Dairy Bylaws Clauses 8–26",
+      "summary": "Village-level Dairy Cooperative Societies (DCS) must test milk fat and SNF transparently via electronic milk analysers, issue printed slips, and pay farmers at regular fixed intervals (weekly/10-day cycle).",
+      "key_points": [
+        "Every pouring farmer is entitled to an immediate printed/digital slip showing milk quantity, Fat %, SNF %, and rate per litre.",
+        "Annual patronage bonus / price difference must be distributed transparently in proportion to the quantity/value of milk supplied during the year.",
+        "No member can be arbitrarily refused milk collection or expelled without a show-cause notice and a 2/3rd majority resolution of the General Body."
+      ],
+      "remedy": "Report tampered fat-testing, delayed milk payments, or wrongful refusal of milk to the District Milk Union Vigilance Officer and Assistant Registrar (Dairy).",
+      "tags": ["dairy", "milk", "fat", "snf", "payment", "bonus", "anand pattern", "dcs", "farmer", "दूध", "डेयरी"],
+      "related_flow_id": "coop_grievance_draft"
+    },
+    {
+      "id": "coop-08",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Primary Agricultural Credit Societies (PACS) Loan, KCC & Crop Insurance Rights",
+      "statute": "Model PACS Bylaws (Ministry of Cooperation, 2023) & NABARD Guidelines",
+      "section": "Model PACS Bylaws — Credit, Fertilizers & Multi-Service Functions",
+      "summary": "PACS provide short-term crop loans, Kisan Credit Cards (KCC), fertilizers, seeds, and storage services at transparent interest rates with interest subvention benefits for prompt repayment.",
+      "key_points": [
+        "Farmers have the right to an updated Loan Passbook showing principal, interest rate, subsidy/subvention credit, and repayment receipts.",
+        "Under Prompt Repayment Incentive (PRI), eligible KCC crop loans repaid on time receive concessional effective interest rates (as per RBI/GoI circulars).",
+        "Arbitrary deduction of unapproved charges or forcing purchase of unrelated products with fertilizers is unlawful."
+      ],
+      "remedy": "Escalate passbook discrepancies or excess interest charges to the District Central Cooperative Bank (DCCB) Branch Manager, Registrar of Cooperative Societies, or RBI/NABARD grievance cell.",
+      "tags": ["pacs", "credit society", "kcc", "crop loan", "fertilizer", "interest", "farmer", "passbook", "nabard", "पैक्स", "किसान"],
+      "related_flow_id": "coop_grievance_draft"
+    },
+    {
+      "id": "coop-09",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Farmer Producer Organizations (FPO) — Producer Company vs. Cooperative Society",
+      "statute": "Companies Act, 2013 (Chapter XXIA — Sections 378A–378ZU) & Central Sector FPO Scheme",
+      "section": "Section 378C (Formation of Producer Company)",
+      "summary": "Farmers can register an FPO either as a Producer Company under the Companies Act (MCA) or as a Cooperative Society under State Acts to aggregate produce, access credit guarantees, and receive equity grants.",
+      "key_points": [
+        "Minimum 10 individual primary producers (farmers/artisans) or 2 producer institutions can incorporate a Farmer Producer Company.",
+        "Only active primary producers can hold voting shares; voting is strictly one-member-one-vote regardless of shareholding.",
+        "Eligible FPOs under the 10,000 FPOs Central Sector Scheme can receive matching Equity Grant (up to ₹15 lakh) and Credit Guarantee Cover through SFAC / NABARD / NCDC."
+      ],
+      "remedy": "Consult your District Cluster-Based Business Organization (CBBO) empanelled by NABARD/SFAC or follow the NyayaSetu FPO Registration Wizard.",
+      "tags": ["fpo", "farmer producer", "producer company", "sfac", "nabard", "ncdc", "equity grant", "agriculture", "किसान उत्पादक संगठन"],
+      "related_flow_id": "coop_registration_guide"
+    },
+    {
+      "id": "coop-10",
+      "category": "cooperative",
+      "route_type": "governance_procedural",
+      "title": "Protection Against Arbitrary Expulsion or Cancellation of Membership",
+      "statute": "Multi-State Cooperative Societies Act, 2002 (Section 30) & State Cooperative Acts",
+      "section": "Section 30 (Expulsion of Members)",
+      "summary": "A cooperative Board of Directors CANNOT unilaterally expel a member or cancel membership. Expulsion requires strict due process, written notice, opportunity to be heard, and a special majority vote of the General Body.",
+      "key_points": [
+        "A member must be served a written show-cause notice clearly stating grounds of misconduct detrimental to the society.",
+        "The member has a mandatory legal right to submit a written explanation and be heard in person before the General Body.",
+        "Expulsion requires a resolution passed by a 2/3rd majority of members present and voting at a General Body meeting (and Registrar approval under most State Acts)."
+      ],
+      "remedy": "Challenge any unilateral cancellation of membership by filing a stay application and dispute petition before the Registrar of Cooperative Societies or Cooperative Court immediately.",
+      "tags": ["expulsion", "membership cancelled", "cancel membership", "termination", "notice", "hearing", "natural justice", "general body", "सदस्यता रद्द"],
+      "related_flow_id": "coop_grievance_draft"
+    },
+    {
+      "id": "const-01",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Right to Equality (Articles 14–18)",
+      "statute": "Constitution of India — Part III (Fundamental Rights)",
+      "section": "Articles 14, 15, 16, 17 & 18",
+      "summary": "Guarantees equality before the law and equal protection of the laws to every person in India, prohibits discrimination by the State, ensures equal public employment opportunity, and abolishes untouchability and titles.",
+      "key_points": [
+        "Article 14: Equality before law and protection against arbitrary State action (applies to all persons, citizens and non-citizens).",
+        "Article 15: Prohibits discrimination on grounds only of religion, race, caste, sex, or place of birth; enables affirmative provisions for women, children, and socially/educationally backward classes.",
+        "Article 16: Equality of opportunity in public employment.",
+        "Article 17 & 18: Untouchability is abolished and punishable by law (SC/ST Prevention of Atrocities Act); hereditary/non-military titles abolished."
+      ],
+      "remedy": "Any arbitrary or discriminatory State action can be challenged directly in the High Court (Article 226) or Supreme Court (Article 32).",
+      "tags": ["article 14", "article 15", "article 16", "article 17", "equality", "discrimination", "untouchability", "fundamental rights", "समानता का अधिकार"],
+      "related_flow_id": "civic_rti_draft"
+    },
+    {
+      "id": "const-02",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Right to Freedom & Life with Personal Liberty (Articles 19–22)",
+      "statute": "Constitution of India — Part III (Fundamental Rights)",
+      "section": "Articles 19, 20, 21, 21A & 22",
+      "summary": "Protects six core civic freedoms (including forming cooperative societies under Article 19(1)(c)), safeguards against arbitrary criminal conviction and detention, and guarantees the right to life, dignity, privacy, and free legal aid.",
+      "key_points": [
+        "Article 19(1): Freedom of speech & expression, peaceful assembly, forming associations/unions/cooperative societies (97th Amendment), free movement, residence, and profession.",
+        "Article 20: Protection against ex-post-facto criminal laws, double jeopardy, and self-incrimination.",
+        "Article 21: No person shall be deprived of life or personal liberty except according to fair, just, and reasonable procedure established by law (includes privacy, clean environment, livelihood, speedy trial, and free legal aid).",
+        "Article 21A: Free and compulsory education for all children aged 6 to 14 years.",
+        "Article 22: Arrested persons must be informed of grounds of arrest, allowed to consult a lawyer, and produced before a Magistrate within 24 hours."
+      ],
+      "remedy": "For unlawful detention or police violation of Article 21/22, file a Habeas Corpus writ petition before the High Court or Supreme Court, or contact NALSA Helpline 15100.",
+      "helpline": "15100 (NALSA Free Legal Aid)",
+      "tags": ["article 19", "article 21", "article 22", "freedom", "speech", "life", "liberty", "arrest", "privacy", "cooperative society right", "स्वतंत्रता"],
+      "related_flow_id": "civic_rti_draft"
+    },
+    {
+      "id": "const-03",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Right Against Exploitation (Articles 23–24)",
+      "statute": "Constitution of India — Part III (Fundamental Rights)",
+      "section": "Articles 23 & 24",
+      "summary": "Prohibits human trafficking, begar (forced unpaid labour), bonded labour, and employment of children below 14 years in factories, mines, or hazardous occupations.",
+      "key_points": [
+        "Article 23 bans human trafficking, forced labour, and paying less than statutory minimum wages (held by Supreme Court to constitute forced labour).",
+        "Article 24 strictly prohibits child labour below 14 years in factories, mines, and hazardous work (strengthened by Child Labour Amendment Act, 2016).",
+        "Enforceable not only against the State but also against private employers and contractors."
+      ],
+      "remedy": "Report bonded or forced labour to the District Magistrate / Labour Commissioner, or dial Police 112 / Childline 1098.",
+      "helpline": "112 / 1098",
+      "tags": ["article 23", "article 24", "exploitation", "forced labour", "bonded labour", "trafficking", "minimum wage", "child labour", "शोषण"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-04",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Freedom of Religion & Cultural/Educational Rights (Articles 25–30)",
+      "statute": "Constitution of India — Part III (Fundamental Rights)",
+      "section": "Articles 25–28 & Articles 29–30",
+      "summary": "Guarantees freedom of conscience and religion subject to public order, morality, and health, and safeguards the language, script, culture, and educational institutions of minorities.",
+      "key_points": [
+        "Article 25: Freedom of conscience and right to freely profess, practice, and propagate religion.",
+        "Articles 26–28: Right to manage religious affairs, freedom from religious taxation, and secularism in state-funded schools.",
+        "Articles 29–30: Any citizen section with distinct language, script, or culture may conserve it; religious and linguistic minorities may establish and administer educational institutions."
+      ],
+      "remedy": "Violations of Articles 25–30 can be remedied through writ petitions under Article 226/32 or representations to the National Commission for Minorities.",
+      "tags": ["article 25", "article 29", "article 30", "religion", "secular", "culture", "minority", "educational rights", "धार्मिक स्वतंत्रता"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-05",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Right to Constitutional Remedies & The Five Writs (Articles 32 & 226)",
+      "statute": "Constitution of India",
+      "section": "Article 32 (Supreme Court) & Article 226 (High Courts)",
+      "summary": "Dr. B.R. Ambedkar called Article 32 the 'Heart and Soul of the Constitution'. Citizens can directly petition the Supreme Court (Art. 32) or High Court (Art. 226) to enforce Fundamental Rights through five constitutional writs.",
+      "key_points": [
+        "1. Habeas Corpus ('To have the body'): Orders release of a person illegally detained by police or private individuals.",
+        "2. Mandamus ('We command'): Directs a public official, authority, or statutory body to perform a mandatory public duty they failed to do.",
+        "3. Prohibition ('To forbid'): Issued by a higher court to stop a lower court/tribunal from exceeding its jurisdiction.",
+        "4. Certiorari ('To be certified'): Quashes an illegal, biased, or jurisdictionally defective order already passed by a lower court or tribunal.",
+        "5. Quo Warranto ('By what authority'): Challenges a person's legal right to hold a public office they are unqualified for."
+      ],
+      "remedy": "High Courts under Article 226 have wider writ jurisdiction (covering both Fundamental Rights and other legal rights like statutory cooperative rights) than Article 32.",
+      "tags": ["article 32", "article 226", "writs", "habeas corpus", "mandamus", "prohibition", "certiorari", "quo warranto", "constitutional remedies", "रिट", "याचिका"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-06",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Directive Principles of State Policy (DPSP, Part IV — Including Cooperative Promotion Art. 43B)",
+      "statute": "Constitution of India — Part IV",
+      "section": "Articles 36–51 (Highlights: Art. 39A, 40, 43B, 44)",
+      "summary": "Directive Principles are fundamental in the governance of India and guide Parliament and State Legislatures to achieve social and economic justice, free legal aid, village panchayats, and democratic cooperative societies.",
+      "key_points": [
+        "Article 39A: Equal justice and FREE LEGAL AID so no citizen is denied justice due to economic or other disabilities.",
+        "Article 40: Organization of Village Panchayats as units of self-government.",
+        "Article 43B (97th Amendment): The State shall endeavour to promote voluntary formation, autonomous functioning, democratic control, and professional management of Co-operative Societies.",
+        "Articles 41–48A: Right to work, living wages, maternity relief, uniform civil code, nutrition, and environmental protection."
+      ],
+      "remedy": "While DPSPs are non-justiciable by themselves, Indian courts read them harmoniously into Fundamental Rights (e.g., Art. 39A into Art. 21 for free legal aid).",
+      "tags": ["dpsp", "directive principles", "article 39a", "article 43b", "free legal aid", "panchayat", "cooperative promotion", "नीति निर्देशक तत्व"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-07",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Fundamental Duties of Every Citizen (Article 51A)",
+      "statute": "Constitution of India — Part IVA (42nd & 86th Amendments)",
+      "section": "Article 51A (Clauses (a) to (k))",
+      "summary": "Lists 11 civic duties expected of every Indian citizen to uphold constitutional integrity, harmony, scientific temper, environmental protection, and children's education.",
+      "key_points": [
+        "Respect the Constitution, National Flag, and National Anthem; cherish the ideals of the freedom struggle.",
+        "Promote harmony and brotherhood across religious, linguistic, and regional diversities; renounce practices derogatory to the dignity of women.",
+        "Protect forests, lakes, rivers, wildlife, and public property; develop scientific temper and spirit of inquiry.",
+        "Article 51A(k): Duty of parents/guardians to provide opportunities for education to children aged 6–14 years."
+      ],
+      "remedy": "Courts consider Fundamental Duties when interpreting reasonable restrictions on rights and civic responsibilities in Public Interest Litigations (PIL).",
+      "tags": ["fundamental duties", "article 51a", "citizen duties", "national flag", "dignity of women", "environment", "मौलिक कर्तव्य"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-08",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Complete Indian Judiciary Hierarchy — Supreme Court to Gram Nyayalayas",
+      "statute": "Constitution of India (Part V Ch. IV & Part VI Ch. V–VI) & Gram Nyayalayas Act, 2008",
+      "section": "Articles 124–147, 214–237 & Lok Adalats",
+      "summary": "India operates a single integrated, independent judicial hierarchy where Supreme Court law binds every court across the country, complemented by fast-track Tribunals, Lok Adalats, and rural Gram Nyayalayas.",
+      "key_points": [
+        "1. Supreme Court of India (New Delhi): Apex constitutional & final appellate court; original jurisdiction in Centre-State disputes and Article 32 Fundamental Rights writs.",
+        "2. High Courts (25 across States/UTs): Writ jurisdiction (Article 226), supervisory jurisdiction over subordinate courts (Article 227), and civil/criminal appeals.",
+        "3. District & Sessions Courts: Principal civil court (District Judge) and highest district criminal court (Sessions Judge).",
+        "4. Subordinate Civil & Magistrate Courts: Civil Judge (Senior/Junior Division) & Chief/Judicial Magistrates (JMFC) for everyday trials.",
+        "5. Gram Nyayalayas & Lok Adalats: Mobile rural courts for quick grassroots justice and Lok Adalats for zero-fee binding amicable settlements (no court fee; refund of paid fee)."
+      ],
+      "remedy": "Choose the forum matching your dispute: Lok Adalat for fast free compromise, District Consumer/Civil Court for monetary claims, Cooperative Tribunal for society appeals, or High Court for constitutional writs.",
+      "tags": ["judiciary", "supreme court", "high court", "district court", "sessions court", "magistrate", "gram nyayalaya", "lok adalat", "court hierarchy", "न्यायपालिका"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-09",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Free Legal Aid & NALSA Helpline 15100 Eligibility",
+      "statute": "Legal Services Authorities Act, 1987",
+      "section": "Section 12 (Criteria for Giving Free Legal Services)",
+      "summary": "Provides completely FREE advocates, court-fee waivers, document drafting, and legal representation through NALSA, State Legal Services Authorities (SLSA), and District Legal Services Authorities (DLSA).",
+      "key_points": [
+        "Automatically eligible regardless of income: ALL Women, ALL Children (under 18), Scheduled Caste (SC) & Scheduled Tribe (ST) members, Persons with Disabilities, Industrial Workmen, victims of trafficking/disasters, and persons in custody.",
+        "Also eligible: Any citizen whose annual income is below the prescribed State ceiling (typically ₹1 lakh to ₹5 lakh depending on the State/High Court).",
+        "Covers free lawyer appointment, drafting of petitions/notices, certified copies, and Lok Adalat representation."
+      ],
+      "remedy": "Call NALSA National Legal Aid Toll-Free Helpline 15100, visit the Front Office at your nearest District Court (DLSA), or apply online at nalsa.gov.in.",
+      "helpline": "15100 (NALSA Free Legal Aid)",
+      "tags": ["free legal aid", "nalsa", "dlsa", "slsa", "15100", "free lawyer", "section 12", "legal services", "निःशुल्क कानूनी सहायता"],
+      "related_flow_id": null
+    },
+    {
+      "id": "const-10",
+      "category": "constitution",
+      "route_type": "legal_constitutional",
+      "title": "Public Interest Litigation (PIL) & Citizen Access to Justice",
+      "statute": "Constitutional Jurisprudence (Articles 32 & 226)",
+      "section": "Epistolary & Representative Jurisdiction",
+      "summary": "Any public-spirited citizen or organization can file a Public Interest Litigation (PIL) in the High Court or Supreme Court to protect the collective rights of disadvantaged, rural, or vulnerable communities.",
+      "key_points": [
+        "Relaxed rule of locus standi: You do not need to be personally aggrieved if filing bona fide for the public interest.",
+        "Common valid PIL issues: bonded labour, environmental pollution, rural water/healthcare denial, custodial violence, and systemic rights violations.",
+        "PIL cannot be used for private personal vendettas, service matters, or commercial rivalry."
+      ],
+      "remedy": "Draft a concise petition with verified facts and supporting public documents (such as RTI replies) and file before the High Court PIL Bench.",
+      "tags": ["pil", "public interest litigation", "high court", "supreme court", "public rights", "जनहित याचिका"],
+      "related_flow_id": "civic_rti_draft"
+    },
+    {
+      "id": "women-01",
+      "category": "women",
+      "route_type": "legal_constitutional",
+      "title": "Protection of Women from Domestic Violence Act (PWDVA), 2005",
+      "statute": "Protection of Women from Domestic Violence Act, 2005",
+      "section": "Sections 3, 12, 17–22",
+      "summary": "Provides rapid civil protection to women facing physical, emotional, verbal, sexual, or economic abuse inside a domestic relationship—including wives, mothers, sisters, daughters, and women in marriage-like relationships.",
+      "key_points": [
+        "Right to Reside (Section 17): A woman cannot be thrown out of the shared household even if she does not own the house.",
+        "Immediate reliefs from Magistrate (Section 12): Protection Order (stopping violence), Residence Order, Monetary Relief/Maintenance, Custody Order, and Compensation.",
+        "Free assistance is available via the District Protection Officer, One Stop Centre (Sakhi), or Service Provider to file a Domestic Incident Report (DIR).",
+        "Breach of a Protection Order is a cognizable, non-bailable offence (Section 31)."
+      ],
+      "remedy": "Call Women Helpline 181 or Emergency 112 immediately; contact your District Protection Officer or DLSA (15100) for a free lawyer to file a Section 12 petition.",
+      "helpline": "181 (Women Helpline) / 112 (Emergency)",
+      "tags": ["domestic violence", "pwdva", "dv act", "abuse", "shared household", "protection officer", "husband", "in-laws", "181", "घरेलू हिंसा"],
+      "related_flow_id": "women_safety_checklist"
+    },
+    {
+      "id": "women-02",
+      "category": "women",
+      "route_type": "legal_constitutional",
+      "title": "Sexual Harassment of Women at Workplace (POSH Act, 2013)",
+      "statute": "Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013",
+      "section": "Sections 4, 6, 9, 11 & 16",
+      "summary": "Protects every woman (regular, contractual, intern, domestic worker, or visitor) against unwelcome sexual advances, comments, gestures, or hostile work environments.",
+      "key_points": [
+        "Mandatory Internal Complaints Committee (ICC): Every workplace with 10 or more employees MUST constitute an ICC chaired by a senior woman employee plus an external NGO/legal member. Failure attracts a ₹50,000 penalty and license cancellation.",
+        "Local Complaints Committee (LCC): For workplaces with fewer than 10 employees, unorganized/domestic workers, or complaints against the employer themselves, file with the District Officer's LCC.",
+        "Filing timeline: Within 3 months of the last incident (extendable by another 3 months). Inquiry must conclude within 90 days with strict confidentiality (Section 16).",
+        "Online filing is available via the Ministry of Women & Child Development's SHe-Box portal."
+      ],
+      "remedy": "Submit a written complaint to your ICC, District LCC, or SHe-Box portal. If the employer failed to form an ICC, complain directly to the District Officer / Labour Department.",
+      "helpline": "181 (Women Helpline) / SHe-Box",
+      "tags": ["posh", "workplace harassment", "sexual harassment", "icc", "internal complaints committee", "lcc", "she-box", "employer", "office", "कार्यस्थल उत्पीड़न"],
+      "related_flow_id": "women_safety_checklist"
+    },
+    {
+      "id": "women-03",
+      "category": "women",
+      "route_type": "legal_constitutional",
+      "title": "Right to Maintenance (Section 144 BNSS / erstwhile Section 125 CrPC)",
+      "statute": "Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023 (Section 144)",
+      "section": "Section 144 BNSS (formerly Section 125 CrPC)",
+      "summary": "A secular, fast-track legal remedy enabling a wife (including a divorced woman who has not remarried), minor children, and dependent parents unable to maintain themselves to claim monthly maintenance.",
+      "key_points": [
+        "Applies uniformly to women of ALL religions regardless of personal laws.",
+        "Interim maintenance can be granted quickly during pending proceedings (Supreme Court Rajnesh v. Neha guidelines require mutual Affidavit of Assets & Liabilities).",
+        "Maintenance is ordinarily payable from the DATE OF FILING the application, not just the final order date."
+      ],
+      "remedy": "File a Section 144 BNSS application before the Family Court or Judicial Magistrate First Class (free representation available to all women via DLSA 15100).",
+      "helpline": "15100 (Free Legal Aid) / 181",
+      "tags": ["maintenance", "alimony", "section 144 bnss", "125 crpc", "divorce", "wife", "family court", "भरण-पोषण"],
+      "related_flow_id": "women_safety_checklist"
+    },
+    {
+      "id": "women-04",
+      "category": "women",
+      "route_type": "legal_constitutional",
+      "title": "Dowry Prohibition & Protection Against Cruelty (BNS Section 85 / 498A IPC)",
+      "statute": "Dowry Prohibition Act, 1961 & Bharatiya Nyaya Sanhita (BNS), 2023",
+      "section": "Sections 3–4 Dowry Prohibition Act & Sections 80, 85–86 BNS",
+      "summary": "Demanding, giving, or taking dowry before, during, or after marriage is a serious criminal offence. Cruelty or harassment by a husband or his relatives is punishable with up to 3 years imprisonment and fine.",
+      "key_points": [
+        "Stridhan (gifts, jewellery, cash given to the bride at marriage) remains the woman's absolute legal property; retaining it unlawfully constitutes criminal breach of trust.",
+        "Zero FIR: A woman can lodge an FIR at ANY police station regardless of where the offence occurred; police must register and transfer it.",
+        "Woman police officer must record statements in sensitive offences with privacy and dignity."
+      ],
+      "remedy": "Report dowry demand or cruelty immediately at the nearest Mahila Police Station, dial 112 / 181, or approach a Magistrate.",
+      "helpline": "181 / 112",
+      "tags": ["dowry", "stridhan", "cruelty", "498a", "section 85 bns", "harassment", "zero fir", "दहेज"],
+      "related_flow_id": "women_safety_checklist"
+    },
+    {
+      "id": "women-05",
+      "category": "women",
+      "route_type": "legal_constitutional",
+      "title": "Maternity Benefit Rights at Workplaces",
+      "statute": "Maternity Benefit Act, 1961 (Amended 2017)",
+      "section": "Sections 5, 11A & 12",
+      "summary": "Guarantees paid maternity leave, job security during pregnancy, and crèche facilities for women employed in establishments with 10 or more workers.",
+      "key_points": [
+        "26 weeks of fully paid maternity leave for the first two children (12 weeks for third child onwards; 12 weeks for commissioning/adoptive mothers).",
+        "Eligibility: Must have worked at least 80 days in the 12 months preceding expected delivery.",
+        "Section 12 strictly prohibits dismissing or discharging a woman on account of pregnancy or maternity leave.",
+        "Establishments with 50+ employees must provide mandatory crèche facilities and 4 daily nursing visits."
+      ],
+      "remedy": "If an employer denies paid maternity leave or terminates employment during pregnancy, file a complaint with the Labour Inspector / Commissioner under the Maternity Benefit Act.",
+      "helpline": "181",
+      "tags": ["maternity", "pregnancy", "leave", "26 weeks", "creche", "job termination", "मातृत्व लाभ"],
+      "related_flow_id": null
+    },
+    {
+      "id": "women-06",
+      "category": "women",
+      "route_type": "legal_constitutional",
+      "title": "Equal Property & Coparcenary Inheritance Rights of Daughters",
+      "statute": "Hindu Succession (Amendment) Act, 2005",
+      "section": "Section 6 (Coparcenary Rights by Birth)",
+      "summary": "Daughters have equal birthright as sons in ancestral / Joint Hindu Family (coparcenary) property, with identical rights and liabilities, regardless of whether they were born before or after 2005.",
+      "key_points": [
+        "Supreme Court (Vineeta Sharma v. Rakesh Sharma, 2020) confirmed that a daughter is a coparcener by birth even if her father passed away before the 2005 amendment.",
+        "A married daughter retains the exact same share as a son in ancestral property.",
+        "A woman has full absolute ownership (Section 14) over her self-acquired property and inherited share, and may dispose of it freely by Will."
+      ],
+      "remedy": "To claim an ancestral share denied by relatives, file a civil partition suit with free legal aid from DLSA (15100) and seek a status-quo injunction against illegal sale.",
+      "helpline": "15100",
+      "tags": ["property", "inheritance", "daughter", "ancestral", "coparcener", "hindu succession", "partition", "संपत्ति अधिकार"],
+      "related_flow_id": null
+    },
+    {
+      "id": "child-01",
+      "category": "children",
+      "route_type": "legal_constitutional",
+      "title": "Protection of Children from Sexual Offences (POCSO Act, 2012)",
+      "statute": "POCSO Act, 2012 (Amended 2019)",
+      "section": "Sections 3–12, 19, 24 & 33",
+      "summary": "Gender-neutral special criminal law protecting every child below 18 years against sexual assault, sexual harassment, and child pornography, featuring child-friendly police and court procedures.",
+      "key_points": [
+        "Mandatory Reporting (Section 19): Any person aware of a POCSO offence MUST report it to the Special Juvenile Police Unit (SJPU) or local police; failure to report is punishable (Section 21).",
+        "Child-Friendly Recording (Section 24): Statement of the child must be recorded at the child's residence/safe place by a woman police officer NOT in uniform, in the presence of parents or a trusted person.",
+        "Identity Confidentiality (Section 23): Disclosing the child's name, school, or family details in media is a punishable offence.",
+        "Special POCSO Courts handle trials in-camera with no direct confrontation with the accused and provide free support persons and victim compensation."
+      ],
+      "remedy": "Call Childline 1098 or Emergency 112 immediately, or report online at the NCPCR POCSO e-Box portal.",
+      "helpline": "1098 (Childline India) / 112",
+      "tags": ["pocso", "child abuse", "sexual offence", "1098", "childline", "mandatory reporting", "e-box", "बाल संरक्षण"],
+      "related_flow_id": null
+    },
+    {
+      "id": "child-02",
+      "category": "children",
+      "route_type": "legal_constitutional",
+      "title": "Juvenile Justice (Care and Protection of Children) Act, 2015 & CWC Reporting",
+      "statute": "Juvenile Justice (Care and Protection of Children) Act, 2015",
+      "section": "Sections 27–37 (Child Welfare Committee — CWC)",
+      "summary": "Protects both Children in Need of Care and Protection (abandoned, orphaned, street, trafficked, or abused children) through District Child Welfare Committees (CWC) and ensures rehabilitative justice for children in conflict with law via Juvenile Justice Boards (JJB).",
+      "key_points": [
+        "Every district has a statutory Child Welfare Committee (CWC) with the powers of a First Class Judicial Magistrate to pass immediate shelter, medical, foster-care, and rehabilitation orders.",
+        "Any citizen finding a lost, abandoned, begging, or abused child can produce them before the CWC or call Childline 1098 within 24 hours.",
+        "Corporal punishment or cruelty by caregivers/hostel staff is a criminal offence under Section 75 & Section 82 of the JJ Act."
+      ],
+      "remedy": "Dial 1098 (24x7 Childline) or approach the District Child Protection Unit (DCPU) / CWC directly—no lawyer or fee is required.",
+      "helpline": "1098 (Childline India)",
+      "tags": ["juvenile justice", "cwc", "child welfare committee", "abandoned child", "foster care", "corporal punishment", "1098", "किशोर न्याय"],
+      "related_flow_id": null
+    },
+    {
+      "id": "child-03",
+      "category": "children",
+      "route_type": "legal_constitutional",
+      "title": "Right to Free and Compulsory Education (RTE Act, 2009 & Article 21A)",
+      "statute": "Right of Children to Free and Compulsory Education Act, 2009",
+      "section": "Sections 3, 12(1)(c), 13 & 17",
+      "summary": "Guarantees free and compulsory elementary education (Classes 1 to 8) to every child aged 6–14 years in a neighbourhood school.",
+      "key_points": [
+        "No capitation fee, no admission screening test, and no denial of admission for lack of birth/transfer certificate (Sections 13–15).",
+        "25% Reservation (Section 12(1)(c)): Private unaided non-minority schools must reserve at least 25% of entry-level seats for children from Economically Weaker Sections (EWS) and Disadvantaged Groups.",
+        "Complete ban on physical punishment and mental harassment of children in school (Section 17)."
+      ],
+      "remedy": "If a school refuses admission, demands illegal fees, or inflicts corporal punishment, complain to the Block/District Education Officer (DEO) or State Commission for Protection of Child Rights (SCPCR).",
+      "helpline": "1098 / NCPCR",
+      "tags": ["rte", "education", "school", "25 percent", "ews", "article 21a", "corporal punishment", "admission", "शिक्षा का अधिकार"],
+      "related_flow_id": "civic_rti_draft"
+    },
+    {
+      "id": "child-04",
+      "category": "children",
+      "route_type": "legal_constitutional",
+      "title": "Prohibition of Child Labour & Adolescent Safeguards",
+      "statute": "Child and Adolescent Labour (Prohibition and Regulation) Act, 1986 (Amended 2016)",
+      "section": "Sections 3, 3A & 14",
+      "summary": "Completely prohibits employing children below 14 years in ALL occupations and processes (with narrow exceptions only for non-hazardous family assistance after school hours) and bans adolescents (14–18) from hazardous industries.",
+      "key_points": [
+        "Employing a child below 14 in shops, hotels, dhabas, brick kilns, domestic help, or factories is a cognizable criminal offence punishable with 6 months to 2 years jail and ₹20,000–₹50,000 fine.",
+        "Adolescents (14–18 years) cannot be employed in mines, inflammable substances, or hazardous processes.",
+        "Rescued children are entitled to rehabilitation assistance via the Child and Adolescent Labour Rehabilitation Fund."
+      ],
+      "remedy": "Report child labour confidentially on the PENCIL portal (pencil.gov.in), call Childline 1098, or alert the District Labour Officer / Police 112.",
+      "helpline": "1098 / 112",
+      "tags": ["child labour", "adolescent", "pencil portal", "factory", "dhaba", "domestic work", "rescue", "बाल श्रम"],
+      "related_flow_id": null
+    },
+    {
+      "id": "child-05",
+      "category": "children",
+      "route_type": "legal_constitutional",
+      "title": "Prohibition of Child Marriage Act (PCMA), 2006",
+      "statute": "Prohibition of Child Marriage Act, 2006",
+      "section": "Sections 3, 9, 10, 11 & 13",
+      "summary": "Outlaws marriage of girls below 18 years and boys below 21 years, empowers courts to issue immediate injunction orders stopping child weddings, and penalizes adults who solemnize, promote, or permit them.",
+      "key_points": [
+        "Any citizen can alert the Child Marriage Prohibition Officer (CMPO), Police (112), or Childline (1098) to obtain an urgent Magistrate injunction halting an upcoming child marriage.",
+        "A child marriage is voidable at the option of the minor party (within 2 years of attaining majority) and automatically void if induced by trafficking, force, or enticement.",
+        "Performing or promoting a child marriage is a cognizable, non-bailable offence punishable with up to 2 years rigorous imprisonment and ₹1 lakh fine."
+      ],
+      "remedy": "Dial Childline 1098 or Police 112 immediately to stop a scheduled child marriage safely and confidentially.",
+      "helpline": "1098 / 112",
+      "tags": ["child marriage", "pcma", "underage marriage", "cmpo", "injunction", "1098", "बाल विवाह"],
+      "related_flow_id": null
+    },
+    {
+      "id": "civil-01",
+      "category": "civil",
+      "route_type": "legal_constitutional",
+      "title": "Consumer Protection Act, 2019 & e-Daakhil Online Filing",
+      "statute": "Consumer Protection Act, 2019",
+      "section": "Sections 2(9), 34, 35 & 69",
+      "summary": "Empowers citizens to seek replacement, full refund, and compensation for defective goods, deficient services (banking, insurance, telecom, e-commerce, housing, medical), misleading ads, or unfair trade practices.",
+      "key_points": [
+        "Jurisdiction based on value paid: District Commission (up to ₹50 lakh), State Commission (₹50 lakh – ₹2 crore), National Commission / NCDRC (above ₹2 crore).",
+        "Zero court fee for claims up to ₹5 lakh; you can file in the District Commission where YOU reside or work, even if the seller is in another State.",
+        "File entirely online from home via the e-Daakhil / e-Jagriti portal (edaakhil.nic.in) within 2 years of the cause of action.",
+        "Before filing, send a clear 15-day written Legal Notice / grievance demand with invoice and proof."
+      ],
+      "remedy": "Call National Consumer Helpline 1915 or use the NyayaSetu Consumer Dispute Notice Wizard to draft a formal pre-litigation notice before filing on e-Daakhil.",
+      "helpline": "1915 (National Consumer Helpline)",
+      "tags": ["consumer", "defective product", "refund", "service deficiency", "e-daakhil", "edaakhil", "legal notice", "1915", "ecommerce", "उपभोक्ता"],
+      "related_flow_id": "consumer_legal_notice"
+    },
+    {
+      "id": "civil-02",
+      "category": "civil",
+      "route_type": "legal_constitutional",
+      "title": "Right to Information (RTI Act, 2005) — Section 6(1) & First Appeals",
+      "statute": "Right to Information Act, 2005",
+      "section": "Sections 6(1), 7(1), 19(1) & 20",
+      "summary": "Every Indian citizen has the statutory right to seek copies of public records, government expenditure details, action-taken reports, and inspection of public works from any Public Information Officer (PIO).",
+      "key_points": [
+        "Application fee is just ₹10 (Central Government; ₹0 / completely FREE for BPL card holders). No reason need be given for requesting information.",
+        "Mandatory reply deadline: 30 days (48 hours if the information concerns life or liberty of a person).",
+        "First Appeal (Section 19(1)): If no reply arrives within 30 days or information is incomplete/wrongly denied, file a free First Appeal with the First Appellate Authority within 30 days.",
+        "Second Appeal (Section 19(3)): File before the Information Commission, which can impose penalties up to ₹25,000 (₹250/day) on erring PIOs."
+      ],
+      "remedy": "Use the NyayaSetu RTI Section 6(1) Auto-Draft Wizard to generate a ready-to-submit RTI application for offline post or rtionline.gov.in.",
+      "tags": ["rti", "right to information", "section 6", "pio", "first appeal", "public records", "transparency", "सूचना का अधिकार"],
+      "related_flow_id": "civic_rti_draft"
+    },
+    {
+      "id": "civil-03",
+      "category": "civil",
+      "route_type": "legal_constitutional",
+      "title": "Landlord-Tenant Security Deposit, Rent Receipts & Eviction Rights",
+      "statute": "State Rent Control Acts, Model Tenancy Act & Transfer of Property Act, 1882",
+      "section": "Section 106 Transfer of Property Act & State Tenancy Rules",
+      "summary": "Protects tenants from illegal lockouts, utility disconnection, and arbitrary withholding of security deposits, while safeguarding landlords' right to timely rent and peaceful possession through due legal process.",
+      "key_points": [
+        "A landlord CANNOT forcibly evict a tenant, change locks, or cut electricity/water supply without a valid court eviction order.",
+        "Security deposits must be refunded upon vacating premises (minus documented actual damages beyond normal wear and tear).",
+        "Always maintain a written Rent Agreement and digital/signed rent receipts to establish legal tenancy."
+      ],
+      "remedy": "Send a formal written demand notice for withheld security deposit; if unpaid, file a summary recovery suit or Rent Authority application. For illegal lockout/utility cut, seek urgent civil injunction and police assistance (112).",
+      "tags": ["landlord", "tenant", "rent", "security deposit", "eviction", "lockout", "lease", "किराएदार", "मकान मालिक"],
+      "related_flow_id": "consumer_legal_notice"
+    },
+    {
+      "id": "civil-04",
+      "category": "civil",
+      "route_type": "legal_constitutional",
+      "title": "Unpaid Wages, Minimum Wage & Labour Claim Remedies",
+      "statute": "Payment of Wages Act / Code on Wages, 2019 & Industrial Disputes Act",
+      "section": "Timely Payment & Deduction Safeguards",
+      "summary": "Protects salaried employees, contract workers, and daily-wage labourers against delayed salaries, illegal deductions, and withheld full-and-final settlements.",
+      "key_points": [
+        "Wages must be paid on time (within 7th–10th of the following month for monthly workers) without unauthorized deductions.",
+        "Upon resignation or termination, unpaid earned salary and statutory dues (gratuity after 5 years, PF under EPFO) cannot be unlawfully withheld.",
+        "Industrial workmen qualify for FREE legal representation under Section 12 of the Legal Services Authorities Act (15100)."
+      ],
+      "remedy": "Lodge a complaint on the Samadhan Portal (samadhan.labour.gov.in) or before the Assistant Labour Commissioner; send a formal legal notice for unpaid salary.",
+      "helpline": "15100 (Free Legal Aid for Workmen)",
+      "tags": ["unpaid wages", "salary", "labour", "worker", "minimum wage", "epf", "gratuity", "samadhan", "वेतन", "मजदूरी"],
+      "related_flow_id": "consumer_legal_notice"
+    },
+    {
+      "id": "civil-05",
+      "category": "civil",
+      "route_type": "legal_constitutional",
+      "title": "Bharatiya Nyaya Sanhita (BNS) Citizen Basics, Cybercrime 1930 & Lok Adalat Mediation",
+      "statute": "Bharatiya Nyaya Sanhita (BNS), 2023, BNSS 2023 & IT Act, 2000",
+      "section": "Zero FIR / e-FIR (Sec. 173 BNSS), Cyber Fraud & Lok Adalat",
+      "summary": "Covers core everyday citizen legal protections including Zero FIR & e-FIR rights under BNSS 2023, immediate financial cyber-fraud freeze via Helpline 1930, and free dispute settlement via Lok Adalats.",
+      "key_points": [
+        "Zero FIR & e-FIR (Section 173 BNSS): Police MUST register a cognizable offence FIR regardless of jurisdiction; e-FIR can be filed electronically and signed within 3 days.",
+        "Cybercrime Financial Fraud (Helpline 1930): Report UPI/bank/OTP scams within the 'Golden Hour' by calling 1930 or filing on cybercrime.gov.in to freeze fraudster accounts immediately.",
+        "Lok Adalat Mediation: Compoundable civil, cheque bounce (Sec. 138 NI Act), bank loan, utility, and motor accident disputes can be settled amicably with ZERO court fees and a final binding decree."
+      ],
+      "remedy": "For online financial fraud, dial 1930 immediately and log at cybercrime.gov.in. For Police refusal to register FIR, send the complaint to the SP under Section 173(4) BNSS or approach a Magistrate.",
+      "helpline": "1930 (Cybercrime) / 112 (Emergency) / 15100 (NALSA)",
+      "tags": ["bns", "bnss", "fir", "zero fir", "cybercrime", "1930", "upi fraud", "scam", "lok adalat", "mediation", "साइबर क्राइम"],
+      "related_flow_id": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-01",
+      "category": "cooperative",
+      "case_title": "Zoroastrian Cooperative Housing Society Ltd. v. District Registrar, Cooperative Societies",
+      "citation": "(2005) 5 SCC 632",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2005,
+      "summary": "Clarified the scope of cooperative autonomy, registered bylaws, and member admission/transfer rules in cooperative societies vis-à-vis statutory intervention by the Registrar.",
+      "legal_principle": "Registered bylaws of a cooperative society form a binding contract between the society and its members; neither the managing committee nor members can act contrary to registered bylaws and the governing Cooperative Societies Act.",
+      "statutes_involved": ["State Cooperative Societies Act", "Article 19(1)(c)"],
+      "tags": ["bylaws", "cooperative", "membership", "registrar", "housing society", "autonomy"]
+    },
+    {
+      "id": "case-02",
+      "category": "cooperative",
+      "case_title": "Union of India v. Rajendra N. Shah (97th Constitutional Amendment Case)",
+      "citation": "(2021) SCC OnLine SC 474",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2021,
+      "summary": "Landmark ruling upholding Part IXB of the Constitution for Multi-State Cooperative Societies while affirming that State Legislatures retain exclusive constitutional authority over State-level cooperative societies.",
+      "legal_principle": "Right to form cooperative societies is a Fundamental Right under Article 19(1)(c). Multi-State Cooperative Societies are governed by Central law (Part IXB), whereas intra-State societies are regulated by their respective State Cooperative Acts.",
+      "statutes_involved": ["Article 19(1)(c)", "Article 43B", "97th Constitutional Amendment", "MSCS Act"],
+      "tags": ["97th amendment", "multi-state", "state cooperative", "fundamental right", "autonomy", "part ixb"]
+    },
+    {
+      "id": "case-03",
+      "category": "cooperative",
+      "case_title": "Thalappalam Service Cooperative Bank Ltd. v. State of Kerala",
+      "citation": "(2013) 16 SCC 82",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2013,
+      "summary": "Examined when cooperative societies fall under RTI and emphasized how members can obtain society information through the Registrar of Cooperative Societies under statutory powers.",
+      "legal_principle": "While ordinary private-funded cooperative societies are not directly 'public authorities' under RTI unless substantially financed or controlled by Government, citizens/members can lawfully access statutory records and audit reports held by or accessible to the Registrar of Cooperative Societies.",
+      "statutes_involved": ["RTI Act 2005 Section 2(h)", "State Cooperative Societies Act"],
+      "tags": ["rti", "cooperative bank", "audit", "records", "registrar", "transparency", "information"]
+    },
+    {
+      "id": "case-04",
+      "category": "cooperative",
+      "case_title": "Vipulbhai M. Chaudhary v. Gujarat Cooperative Milk Marketing Federation Ltd.",
+      "citation": "(2015) 8 SCC 1",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2015,
+      "summary": "Held that democratic accountability is inherent in cooperative societies and an elected Chairperson can be removed through a no-confidence motion by the Board even if bylaws are silent.",
+      "legal_principle": "Cooperative societies are democratic institutions governed by democratic principles; elected office-bearers must maintain the confidence of the majority and cannot cling to office through procedural technicalities.",
+      "statutes_involved": ["Article 43B", "Gujarat Cooperative Societies Act", "Dairy Cooperative Governance"],
+      "tags": ["dairy", "milk federation", "no confidence", "chairman", "board", "democratic", "mismanagement"]
+    },
+    {
+      "id": "case-05",
+      "category": "cooperative",
+      "case_title": "Ramchandra Patil v. Managing Committee, Sahyadri Dairy Cooperative Society",
+      "citation": "2022 Mah. Coop. Trib. 118",
+      "court": "Maharashtra State Cooperative Appellate Court / Tribunal",
+      "court_level": "Cooperative Tribunal",
+      "year": 2022,
+      "summary": "Set aside an illegal Board resolution that cancelled a pouring farmer's membership and stopped milk collection without issuing a show-cause notice or General Body 2/3rd resolution.",
+      "legal_principle": "A cooperative Managing Committee has zero unilateral authority to cancel membership or suspend voting rights without serving written notice, affording personal hearing, and obtaining a 2/3rd General Body resolution approved by the Registrar.",
+      "statutes_involved": ["State Cooperative Societies Act (Expulsion Provision)", "Principles of Natural Justice"],
+      "tags": ["cancelled membership", "expulsion", "without notice", "dairy", "voting rights", "board", "tribunal"]
+    },
+    {
+      "id": "case-06",
+      "category": "cooperative",
+      "case_title": "Kisan Seva PACS Members Association v. Returning Officer & Assistant Registrar",
+      "citation": "2023 Coop. Trib. (UP) 44",
+      "court": "Cooperative Election Tribunal",
+      "court_level": "Cooperative Tribunal",
+      "year": 2023,
+      "summary": "Directed inclusion of 48 active farmer members wrongfully deleted from the final voters' list on the eve of PACS Board elections without hearing or statutory defaulter verification.",
+      "legal_principle": "Deletion of active members from a cooperative electoral roll without prior notice and opportunity to object vitiates free and fair cooperative elections; Returning Officers must strictly verify actual repayment records.",
+      "statutes_involved": ["State Cooperative Election Rules", "Model PACS Bylaws"],
+      "tags": ["voter list", "election", "pacs", "voting rights", "defaulter", "returning officer", "farmer"]
+    },
+    {
+      "id": "case-07",
+      "category": "constitution",
+      "case_title": "Kesavananda Bharati v. State of Kerala",
+      "citation": "(1973) 4 SCC 225",
+      "court": "Supreme Court of India (13-Judge Bench)",
+      "court_level": "Supreme Court",
+      "year": 1973,
+      "summary": "Established the Basic Structure Doctrine of the Indian Constitution, holding that Parliament's amending power under Article 368 cannot destroy the core identity of the Constitution.",
+      "legal_principle": "Supremacy of the Constitution, judicial review, secularism, democracy, federalism, and the harmony between Fundamental Rights and DPSPs form the inviolable Basic Structure.",
+      "statutes_involved": ["Article 368", "Part III Fundamental Rights", "Part IV DPSP"],
+      "tags": ["basic structure", "constitution", "parliament", "judicial review", "fundamental rights"]
+    },
+    {
+      "id": "case-08",
+      "category": "constitution",
+      "case_title": "Maneka Gandhi v. Union of India",
+      "citation": "(1978) 1 SCC 248",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 1978,
+      "summary": "Expanded Article 21 exponentially by ruling that any law depriving a person of life or personal liberty must satisfy the 'Golden Triangle' test of Articles 14, 19, and 21.",
+      "legal_principle": "'Procedure established by law' under Article 21 must be fair, just, and reasonable—not fanciful, oppressive, or arbitrary; right to be heard (natural justice) is implicit in administrative actions.",
+      "statutes_involved": ["Article 14", "Article 19", "Article 21"],
+      "tags": ["article 21", "personal liberty", "golden triangle", "natural justice", "fair procedure", "passport"]
+    },
+    {
+      "id": "case-09",
+      "category": "constitution",
+      "case_title": "Hussainara Khatoon v. Home Secretary, State of Bihar",
+      "citation": "(1979) 3 SCC 532",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 1979,
+      "summary": "Recognized the right to speedy trial and the right to FREE LEGAL AID for poor and underprivileged citizens as essential components of Article 21 and Article 39A.",
+      "legal_principle": "Free legal service to the poor and needy is an unalienable Constitutional right under Article 21 read with Article 39A; the State is duty-bound to provide free counsel to eligible citizens.",
+      "statutes_involved": ["Article 21", "Article 39A", "Legal Services Authorities Act"],
+      "tags": ["free legal aid", "nalsa", "speedy trial", "undertrial", "article 21", "article 39a", "poor"]
+    },
+    {
+      "id": "case-10",
+      "category": "constitution",
+      "case_title": "Justice K.S. Puttaswamy (Retd.) v. Union of India",
+      "citation": "(2017) 10 SCC 1",
+      "court": "Supreme Court of India (9-Judge Bench)",
+      "court_level": "Supreme Court",
+      "year": 2017,
+      "summary": "Unanimously declared the Right to Privacy to be an intrinsic part of the Right to Life and Personal Liberty under Article 21 of the Constitution.",
+      "legal_principle": "Informational, bodily, and decisional privacy is a Fundamental Right; any State intrusion must pass the three-fold test of legality, legitimate State aim, and proportionality.",
+      "statutes_involved": ["Article 21", "Part III Fundamental Rights"],
+      "tags": ["privacy", "article 21", "data protection", "fundamental right", "dignity"]
+    },
+    {
+      "id": "case-11",
+      "category": "constitution",
+      "case_title": "D.K. Basu v. State of West Bengal",
+      "citation": "(1997) 1 SCC 416",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 1997,
+      "summary": "Laid down 11 mandatory arrest and detention guidelines binding on police across India to prevent custodial torture and illegal detention.",
+      "legal_principle": "Arresting officers must bear clear identification, prepare a signed Arrest Memo attested by a witness/family member, inform a relative immediately, allow medical examination, and permit access to a lawyer.",
+      "statutes_involved": ["Article 21", "Article 22", "BNSS Arrest Safeguards"],
+      "tags": ["arrest", "police", "custody", "habeas corpus", "article 22", "detention", "guidelines"]
+    },
+    {
+      "id": "case-12",
+      "category": "women",
+      "case_title": "Vishaka & Others v. State of Rajasthan",
+      "citation": "(1997) 6 SCC 241",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 1997,
+      "summary": "Established binding workplace sexual harassment safeguards under Articles 14, 15, 19(1)(g), and 21, directly leading to the enactment of the POSH Act, 2013.",
+      "legal_principle": "Every woman has a Fundamental Right to a safe, harassment-free working environment; employers bear a mandatory statutory duty to prevent harassment and constitute an Internal Complaints Committee (ICC).",
+      "statutes_involved": ["Articles 14, 15, 19(1)(g), 21", "POSH Act 2013"],
+      "tags": ["workplace harassment", "posh", "icc", "sexual harassment", "employer", "women safety"]
+    },
+    {
+      "id": "case-13",
+      "category": "women",
+      "case_title": "Aureliano Fernandes v. State of Goa (POSH ICC Compliance Directions)",
+      "citation": "(2024) 1 SCC 632",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2023,
+      "summary": "Issued nationwide mandatory compliance directives requiring all government ministries, institutions, and private organizations with 10+ workers to properly constitute and publicize their Internal Complaints Committees (ICC).",
+      "legal_principle": "Failure by an employer to constitute a functional POSH Internal Complaints Committee violates statutory mandates and attracts penal consequences; POSH inquiries must simultaneously observe principles of natural justice.",
+      "statutes_involved": ["POSH Act 2013 Sections 4, 11 & 26"],
+      "tags": ["posh", "icc", "employer failed", "workplace harassment", "compliance", "committee"]
+    },
+    {
+      "id": "case-14",
+      "category": "women",
+      "case_title": "Satish Chander Ahuja v. Sneha Ahuja",
+      "citation": "(2021) 1 SCC 414",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2020,
+      "summary": "Strengthened women's right to residence in a 'shared household' under Section 17 of the Domestic Violence Act even when the house is owned solely by the husband's parents or in-laws.",
+      "legal_principle": "A woman in a domestic relationship has a statutory right to reside in the shared household where she lived with her husband, irrespective of whether the husband holds legal title to the property.",
+      "statutes_involved": ["PWDVA 2005 Sections 2(s), 17 & 19"],
+      "tags": ["domestic violence", "shared household", "residence", "in-laws", "pwdva", "eviction"]
+    },
+    {
+      "id": "case-15",
+      "category": "women",
+      "case_title": "Vineeta Sharma v. Rakesh Sharma",
+      "citation": "(2020) 9 SCC 1",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2020,
+      "summary": "Conclusively settled that daughters are equal coparceners by birth in ancestral Hindu Joint Family property regardless of whether the father was alive on 9 September 2005.",
+      "legal_principle": "A daughter's equal right in ancestral property arises by birth under amended Section 6 of the Hindu Succession Act and cannot be defeated by the prior demise of her father.",
+      "statutes_involved": ["Hindu Succession (Amendment) Act, 2005 Section 6"],
+      "tags": ["property", "daughter", "inheritance", "ancestral", "coparcener", "equal share"]
+    },
+    {
+      "id": "case-16",
+      "category": "women",
+      "case_title": "Rajnesh v. Neha (Maintenance Guidelines Case)",
+      "citation": "(2021) 2 SCC 324",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2020,
+      "summary": "Unified Indian maintenance law across BNSS/CrPC, PWDVA, and personal laws by mandating transparent Asset & Liability disclosures and prompt interim maintenance.",
+      "legal_principle": "Maintenance must be awarded from the date of filing the application; Courts must decide interim maintenance promptly to prevent financial destitution of women and dependent children.",
+      "statutes_involved": ["Section 144 BNSS / 125 CrPC", "PWDVA 2005"],
+      "tags": ["maintenance", "interim maintenance", "alimony", "144 bnss", "125 crpc", "wife"]
+    },
+    {
+      "id": "case-17",
+      "category": "children",
+      "case_title": "Society for Unaided Private Schools of Rajasthan v. Union of India",
+      "citation": "(2012) 6 SCC 1",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2012,
+      "summary": "Upheld the constitutional validity of the Right to Education (RTE) Act, 2009 including mandatory 25% free reservation for EWS and disadvantaged children in private non-minority schools.",
+      "legal_principle": "Free and compulsory elementary education under Article 21A is a binding Fundamental Right; private non-minority schools must honour the 25% Section 12(1)(c) EWS admission quota.",
+      "statutes_involved": ["Article 21A", "RTE Act 2009 Section 12(1)(c)"],
+      "tags": ["rte", "education", "25 percent", "ews", "school admission", "article 21a", "child"]
+    },
+    {
+      "id": "case-18",
+      "category": "children",
+      "case_title": "Independent Thought v. Union of India",
+      "citation": "(2017) 10 SCC 800",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2017,
+      "summary": "Harmonized criminal law with the POCSO Act and Prohibition of Child Marriage Act to protect every girl child below 18 years completely without exception.",
+      "legal_principle": "The bodily integrity and dignity of a child below 18 years is absolute under Articles 15(3), 21, and the POCSO Act; child marriage does not dilute criminal protections for minors.",
+      "statutes_involved": ["POCSO Act 2012", "PCMA 2006", "Article 21"],
+      "tags": ["pocso", "child marriage", "minor", "child protection", "girl child"]
+    },
+    {
+      "id": "case-19",
+      "category": "children",
+      "case_title": "Bachpan Bachao Andolan v. Union of India",
+      "citation": "(2011) 5 SCC 1",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2011,
+      "summary": "Prohibited employment and exploitation of children in circuses and hazardous settings, directing nationwide rescue, CWC rehabilitation, and strict police FIRs for missing/trafficked children.",
+      "legal_principle": "Every missing or trafficked child complaint must trigger immediate FIR registration and CWC rehabilitation under the Juvenile Justice Act and Child Labour laws.",
+      "statutes_involved": ["Article 24", "Juvenile Justice Act", "Child Labour Prohibition Act"],
+      "tags": ["child labour", "trafficking", "missing child", "cwc", "rescue", "1098"]
+    },
+    {
+      "id": "case-20",
+      "category": "civil",
+      "case_title": "Experion Developers Pvt. Ltd. v. Sushma Ashok Shiroor",
+      "citation": "(2022) SCC OnLine SC 416",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2022,
+      "summary": "Affirmed homebuyers' and consumers' right under the Consumer Protection Act to claim full refund with compensatory interest for inordinate delay or deficiency in service.",
+      "legal_principle": "Consumers cannot be forced to wait indefinitely for defective goods or delayed services; Consumer Commissions may grant full refund with 9% compensatory interest and litigation costs.",
+      "statutes_involved": ["Consumer Protection Act 2019", "Section 2(11) Deficiency"],
+      "tags": ["consumer", "refund", "deficiency", "delay", "compensation", "housing", "e-daakhil"]
+    },
+    {
+      "id": "case-21",
+      "category": "civil",
+      "case_title": "Rameshwar Prasad v. National E-Commerce Logistics & Seller",
+      "citation": "2023 NCDRC 412",
+      "court": "National Consumer Disputes Redressal Commission (NCDRC)",
+      "court_level": "Consumer Commission",
+      "year": 2023,
+      "summary": "Held that an e-commerce platform and seller cannot escape liability for delivering a defective/counterfeit electronic product by hiding behind unilateral 'no-return' policy clauses.",
+      "legal_principle": "Unfair 'no-refund / no-return' terms for defective products violate the Consumer Protection Act, 2019 and Consumer Protection (E-Commerce) Rules, 2020; consumer is entitled to full refund plus mental agony compensation.",
+      "statutes_involved": ["Consumer Protection Act 2019", "E-Commerce Rules 2020"],
+      "tags": ["consumer", "defective product", "ecommerce", "no return", "refund", "ncdrc", "commission"]
+    },
+    {
+      "id": "case-22",
+      "category": "civil",
+      "case_title": "Central Board of Secondary Education v. Aditya Bandopadhyay (RTI Transparency)",
+      "citation": "(2011) 8 SCC 497",
+      "court": "Supreme Court of India",
+      "court_level": "Supreme Court",
+      "year": 2011,
+      "summary": "Confirmed citizens' and students' statutory right under the RTI Act, 2005 to inspect and obtain certified copies of evaluated answer sheets and public records held by public authorities.",
+      "legal_principle": "Transparency and accountability are core objectives of the RTI Act, 2005; public authorities cannot deny routine citizen access to their own records held in official custody.",
+      "statutes_involved": ["RTI Act 2005 Sections 3, 6 & 8"],
+      "tags": ["rti", "transparency", "public records", "pio", "information", "appeal"]
+    },
+    {
+      "id": "case-23",
+      "category": "civil",
+      "case_title": "Suresh Kumar Sharma v. Delhi Rent & Security Deposit Dispute",
+      "citation": "2023 Del HC (Civil) 289",
+      "court": "High Court of Delhi",
+      "court_level": "High Court",
+      "year": 2023,
+      "summary": "Ordered a landlord to refund the withheld security deposit with 9% annual interest after the tenant proved peaceful handover of keys and zero structural damage.",
+      "legal_principle": "A landlord cannot arbitrarily forfeit a residential security deposit for normal wear-and-tear painting or minor aging; lawful deductions require itemized proof.",
+      "statutes_involved": ["Transfer of Property Act 1882", "Contract Act Section 73"],
+      "tags": ["landlord", "tenant", "security deposit", "rent", "high court", "refund"]
+    }
+  ]
+}

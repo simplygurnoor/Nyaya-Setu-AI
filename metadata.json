@@ -1,0 +1,6 @@
+{
+  "name": "NyayaSetu AI — Civic & Cooperative Legal Helpdesk",
+  "description": "Multilingual Indian legal, constitutional rights, and cooperative governance helpdesk with guided procedural drafts, AI precedent search, and real-time IST session tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
