@@ -153,7 +153,7 @@ export const CaseSearchWorkspace: React.FC<CaseSearchWorkspaceProps> = ({
           <div
             ref={portalFilterRef}
             data-horizontal-scroll="true"
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar"
           >
             <span className="text-xs font-medium text-slate-500 w-16 shrink-0">
               Portal
@@ -192,7 +192,7 @@ export const CaseSearchWorkspace: React.FC<CaseSearchWorkspaceProps> = ({
             <div
               ref={courtFilterRef}
               data-horizontal-scroll="true"
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar"
             >
               <span className="text-xs font-medium text-slate-500 w-16 shrink-0">
                 Court
@@ -218,7 +218,7 @@ export const CaseSearchWorkspace: React.FC<CaseSearchWorkspaceProps> = ({
             <div
               ref={yearFilterRef}
               data-horizontal-scroll="true"
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar"
             >
               <span className="text-xs font-medium text-slate-500 sm:w-10 shrink-0">
                 Year

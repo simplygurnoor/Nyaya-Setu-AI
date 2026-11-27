@@ -78,8 +78,8 @@ export function buildWhatsAppShareUrl(title: string, text: string): string {
 }
 
 /**
- * Enables effortless horizontal trackpad / mouse-wheel & drag finger-scroll
- * on horizontal card strips & filter bars for laptop and touch users.
+ * Enables smooth horizontal wheel scrolling on desktop/laptop strips
+ * without ever interfering with touch taps or vertical page scrolling.
  */
 export function useHorizontalScroll<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
@@ -90,14 +90,10 @@ export function useHorizontalScroll<T extends HTMLElement>() {
 
     const onWheel = (e: WheelEvent) => {
       if (el.scrollWidth <= el.clientWidth) return;
-      // Only translate vertical wheel into horizontal when hovering strip without pinch zoom
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey) {
-        const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
-        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
-        if (!atStart && !atEnd) {
-          e.preventDefault();
-          el.scrollLeft += e.deltaY;
-        }
+      // Only intercept explicit Shift+Wheel or horizontal trackpad swipe (deltaX)
+      if (e.shiftKey && Math.abs(e.deltaY) > 0) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
       }
     };
 

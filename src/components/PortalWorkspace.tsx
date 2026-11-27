@@ -163,7 +163,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         <div
           ref={portalStripRef}
           data-horizontal-scroll="true"
-          className="flex lg:grid lg:grid-cols-5 gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory touch-pan-x no-scrollbar"
+          className="flex lg:grid lg:grid-cols-5 gap-3.5 overflow-x-auto pb-2 no-scrollbar"
         >
           {PORTALS.map((portal) => {
             const isActive = portal.id === activePortal;
@@ -176,7 +176,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   onSelectPortal(portal.id);
                   setExpandedLawId(null);
                 }}
-                className={`snap-start min-w-[220px] sm:min-w-[240px] lg:min-w-0 text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
+                className={`min-w-[220px] sm:min-w-[240px] lg:min-w-0 text-left p-5 rounded-2xl border transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
                   isActive
                     ? "bg-[#0F172A] text-white border-[#0F172A] shadow-sm"
                     : "bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50/70"

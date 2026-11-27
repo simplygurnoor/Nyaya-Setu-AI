@@ -65,17 +65,33 @@ const STORAGE_KEYS = {
 const SWIPE_VIEW_ORDER: WorkspaceView[] = ["portals", "chat", "flows", "cases"];
 const FONT_SCALES = [94, 100, 110, 120];
 
+function safeStorageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors inside restricted iframes or private browsing
+  }
+}
+
 function getOrCreateSessionId(): string {
-  const existing = localStorage.getItem(STORAGE_KEYS.sessionId);
+  const existing = safeStorageGet(STORAGE_KEYS.sessionId);
   if (existing) return existing;
   const fresh = `citizen-${Math.random().toString(36).slice(2, 10)}`;
-  localStorage.setItem(STORAGE_KEYS.sessionId, fresh);
+  safeStorageSet(STORAGE_KEYS.sessionId, fresh);
   return fresh;
 }
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = safeStorageGet(key);
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -163,7 +179,7 @@ export default function App() {
   const [caseSearchCategory, setCaseSearchCategory] = useState<PortalId | "all">("all");
 
   // Touch Swipe Gesture Tracking (Mobile & Touch Laptop)
-  const touchStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; time: number; ignore: boolean } | null>(null);
 
   const t = UI_I18N[language];
   const activePortalMeta = useMemo(
@@ -171,11 +187,18 @@ export default function App() {
     [activePortal]
   );
 
+  const navigateView = (view: WorkspaceView) => {
+    setActiveView(view);
+    if (typeof window !== "undefined") {
+      window.scrollTo(0, 0);
+    }
+  };
+
   // Apply root font size scale cleanly for A- / A+ accessibility
   useEffect(() => {
     const safeIdx = Math.max(0, Math.min(FONT_SCALES.length - 1, fontScaleIdx));
     document.documentElement.style.fontSize = `${FONT_SCALES[safeIdx]}%`;
-    localStorage.setItem(STORAGE_KEYS.fontScale, JSON.stringify(safeIdx));
+    safeStorageSet(STORAGE_KEYS.fontScale, JSON.stringify(safeIdx));
   }, [fontScaleIdx]);
 
   // Laptop Keyboard Left/Right Quick View Switching (Alt + ArrowLeft / ArrowRight)
@@ -187,43 +210,43 @@ export default function App() {
       if (idx === -1) return;
       if (e.key === "ArrowRight" && idx < SWIPE_VIEW_ORDER.length - 1) {
         e.preventDefault();
-        setActiveView(SWIPE_VIEW_ORDER[idx + 1]);
+        navigateView(SWIPE_VIEW_ORDER[idx + 1]);
       } else if (e.key === "ArrowLeft" && idx > 0) {
         e.preventDefault();
-        setActiveView(SWIPE_VIEW_ORDER[idx - 1]);
+        navigateView(SWIPE_VIEW_ORDER[idx - 1]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeView]);
 
-  // Persist state in localStorage
+  // Persist state safely in localStorage
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.language, JSON.stringify(language));
+    safeStorageSet(STORAGE_KEYS.language, JSON.stringify(language));
   }, [language]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.stateCode, JSON.stringify(selectedStateCode));
+    safeStorageSet(STORAGE_KEYS.stateCode, JSON.stringify(selectedStateCode));
   }, [selectedStateCode]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.checkedDocs, JSON.stringify(checkedDocIds));
+    safeStorageSet(STORAGE_KEYS.checkedDocs, JSON.stringify(checkedDocIds));
   }, [checkedDocIds]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
+    safeStorageSet(STORAGE_KEYS.profile, JSON.stringify(profile));
   }, [profile]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarkedCases));
+    safeStorageSet(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarkedCases));
   }, [bookmarkedCases]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.drafts, JSON.stringify(savedDrafts));
+    safeStorageSet(STORAGE_KEYS.drafts, JSON.stringify(savedDrafts));
   }, [savedDrafts]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(messages.slice(-30)));
+    safeStorageSet(STORAGE_KEYS.chat, JSON.stringify(messages.slice(-30)));
   }, [messages]);
 
   // Poll /api/health & fetch pre-seeded Knowledge Base on mount
@@ -263,9 +286,9 @@ export default function App() {
 
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     const target = e.target as HTMLElement | null;
-    const insideHorizontalOrInput = Boolean(
+    const insideInteractiveOrHorizontal = Boolean(
       target?.closest(
-        "[data-horizontal-scroll='true'], .overflow-x-auto, input, textarea, select, pre"
+        "button, a, input, textarea, select, label, [role='button'], [data-horizontal-scroll='true'], .overflow-x-auto, pre"
       )
     );
     const touch = e.touches[0];
@@ -273,7 +296,8 @@ export default function App() {
     touchStartRef.current = {
       x: touch.clientX,
       y: touch.clientY,
-      ignore: insideHorizontalOrInput,
+      time: Date.now(),
+      ignore: insideInteractiveOrHorizontal,
     };
   };
 
@@ -284,17 +308,18 @@ export default function App() {
     const touch = e.changedTouches[0];
     if (!touch) return;
 
+    const elapsed = Date.now() - start.time;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
-    // Require deliberate horizontal swipe (dx >= 75px and clearly horizontal vs vertical)
-    if (Math.abs(dx) < 75 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    // Require a deliberate, quick horizontal swipe on blank area so taps and vertical scroll are never interfered with
+    if (elapsed > 450 || Math.abs(dx) < 95 || Math.abs(dy) > 40) return;
 
     const idx = SWIPE_VIEW_ORDER.indexOf(activeView);
     if (idx === -1) return;
     if (dx < 0 && idx < SWIPE_VIEW_ORDER.length - 1) {
-      setActiveView(SWIPE_VIEW_ORDER[idx + 1]);
+      navigateView(SWIPE_VIEW_ORDER[idx + 1]);
     } else if (dx > 0 && idx > 0) {
-      setActiveView(SWIPE_VIEW_ORDER[idx - 1]);
+      navigateView(SWIPE_VIEW_ORDER[idx - 1]);
     }
   };
 
@@ -344,14 +369,14 @@ export default function App() {
 
   const handleAskQuestionFromPortal = (question: string, portal: PortalId) => {
     setActivePortal(portal);
-    setActiveView("chat");
+    navigateView("chat");
     handleSendMessage(question, portal, null);
   };
 
   const handleAskAboutCase = (item: CasePrecedent) => {
     setActivePortal(item.category);
     setActiveCaseContext(item);
-    setActiveView("chat");
+    navigateView("chat");
     handleSendMessage(
       `Explain the legal principle and practical citizen impact of ${item.case_title} (${item.citation})`,
       item.category,
@@ -361,7 +386,7 @@ export default function App() {
 
   const handleLaunchFlow = (flowId: string) => {
     setPendingFlowId(flowId);
-    setActiveView("flows");
+    navigateView("flows");
   };
 
   const handleToggleBookmark = (item: CasePrecedent) => {
@@ -432,7 +457,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActiveView("portals")}
+              onClick={() => navigateView("portals")}
               className="flex items-center gap-2 text-left cursor-pointer shrink-0"
             >
               <AshokaEmblem
@@ -617,7 +642,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => {
-                    setActiveView(item.id);
+                    navigateView(item.id);
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium min-h-[44px] ${
@@ -642,7 +667,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setActivePortal(p.id);
-                    setActiveView("portals");
+                    navigateView("portals");
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left min-h-[44px] ${
@@ -713,7 +738,7 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveView(item.id)}
+                  onClick={() => navigateView(item.id)}
                   title={item.label}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer min-h-[42px] ${
                     active
@@ -754,7 +779,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setActivePortal(p.id);
-                    if (activeView !== "chat") setActiveView("portals");
+                    if (activeView !== "chat") navigateView("portals");
                   }}
                   title={p.name}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer min-h-[38px] ${
@@ -784,11 +809,11 @@ export default function App() {
           )}
         </aside>
 
-        {/* Central Workspace with Smooth Swipe Navigation & Spacious Breathing Room */}
+        {/* Central Workspace with Natural Document Scroll & Spacious Breathing Room */}
         <main
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="flex-1 min-w-0 px-4 sm:px-8 py-5 sm:py-8 pb-24 lg:pb-8 overflow-y-auto overscroll-y-contain"
+          className="flex-1 min-w-0 px-4 sm:px-8 py-5 sm:py-8 pb-24 lg:pb-8"
         >
           <div className="max-w-5xl mx-auto">
             {/* Slim non-sticky live IST + Backend Status Bar on Mobile/Tablet (< xl) */}
@@ -825,7 +850,7 @@ export default function App() {
                 onLaunchFlow={handleLaunchFlow}
                 onOpenCaseSearch={(portal) => {
                   setCaseSearchCategory(portal);
-                  setActiveView("cases");
+                  navigateView("cases");
                 }}
               />
             )}
@@ -878,8 +903,8 @@ export default function App() {
                   setSavedDrafts((prev) => prev.filter((d) => d.id !== id))
                 }
                 onAskAboutCase={handleAskAboutCase}
-                onGoToCaseSearch={() => setActiveView("cases")}
-                onGoToFlows={() => setActiveView("flows")}
+                onGoToCaseSearch={() => navigateView("cases")}
+                onGoToFlows={() => navigateView("flows")}
               />
             )}
           </div>
@@ -923,7 +948,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setActivePortal("constitution");
-                  setActiveView("portals");
+                  navigateView("portals");
                 }}
                 className="text-[11px] text-amber-700 hover:underline cursor-pointer"
               >
@@ -968,7 +993,7 @@ export default function App() {
       {/* Fixed Bottom Navigation Bar (Mobile & Tablet, >= 48px touch targets) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-4 h-16 no-print"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/98 backdrop-blur-xs border-t border-slate-200 grid grid-cols-4 h-16 no-print shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
       >
         {[
           { id: "portals" as WorkspaceView, label: "Portals", icon: <Landmark className="w-5 h-5" /> },
@@ -981,8 +1006,8 @@ export default function App() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveView(item.id)}
-              className={`flex flex-col items-center justify-center gap-1 min-h-[48px] text-[11px] font-medium transition-colors cursor-pointer ${
+              onClick={() => navigateView(item.id)}
+              className={`flex flex-col items-center justify-center gap-1 min-h-[48px] text-[11px] font-medium transition-colors active:scale-95 cursor-pointer select-none ${
                 active ? "text-amber-700 font-semibold" : "text-slate-500"
               }`}
             >

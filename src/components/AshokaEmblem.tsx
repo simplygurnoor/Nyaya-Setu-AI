@@ -39,7 +39,7 @@ export const AshokaEmblem: React.FC<AshokaEmblemProps> = ({
   });
 
   return (
-    <div className={`inline-flex flex-col items-center select-none shrink-0 ${className}`}>
+    <div className={`inline-flex flex-col items-center select-none shrink-0 pointer-events-none ${className}`}>
       <svg
         viewBox="0 0 100 112"
         fill="none"

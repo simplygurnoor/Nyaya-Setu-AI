@@ -252,7 +252,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
         <div
           ref={portalBarRef}
           data-horizontal-scroll="true"
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x max-w-full"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full"
         >
           {PORTALS.map((p) => {
             const active = p.id === activePortal;
@@ -474,7 +474,8 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
       {messages.length <= 1 && (
         <div
           ref={promptsBarRef}
-          className="px-4 sm:px-6 py-2.5 border-t border-slate-100 bg-slate-50/50 flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x shrink-0"
+          data-horizontal-scroll="true"
+          className="px-4 sm:px-6 py-2.5 border-t border-slate-100 bg-slate-50/50 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0"
         >
           {portalMeta.quickQuestions.map((q) => (
             <button
